@@ -1,29 +1,32 @@
 {
- "layton": "File:Kays Crossing with Train Evening.jpg",
- "kaysville": "File:Old Kaysville Utah City Hall.jpeg",
- "farmington": "File:Farmington bay to wastach mountains (15334133759).jpg",
- "syracuse": "File:Bison and Wasatch Mountains - Syracuse, Utah.jpg",
- "clearfield": "File:FrontRunner at Clearfield Station 1.JPG",
- "clinton": {
-  "file": "File:Ben Lomand Mountain (Utah) - panoramio.jpg",
-  "caption": "Ben Lomond Peak, northeast of Clinton"
- },
- "west-point": {
-  "file": "File:Great Salt Lake Sunset.jpg",
-  "caption": "Great Salt Lake at sunset, west of West Point"
- },
- "south-weber": "File:7500 South 1450 East, South Weber.JPG",
- "roy": {
-  "file": "File:Hill Aerospace Museum, building & airpark.jpg",
-  "caption": "Hill Aerospace Museum, next door to Roy"
- },
- "riverdale": {
-  "file": "File:MtOgden.JPG",
-  "caption": "Mount Ogden, the peak east of Riverdale"
- },
- "ogden": "File:Historic 25th Street.jpg",
- "mountain-green": {
-  "file": "File:Trappers Loop south.jpg",
-  "caption": "Trappers Loop, the road north out of Mountain Green"
- }
+  "layton": "File:Kays Crossing with Train Evening.jpg",
+  "kaysville": "File:Old Kaysville Utah City Hall.jpeg",
+  "farmington": "File:Farmington bay to wastach mountains (15334133759).jpg",
+  "syracuse": "File:Bison and Wasatch Mountains - Syracuse, Utah.jpg",
+  "clearfield": {
+    "file": "File:Clearfield Utah City Center.jpg",
+    "caption": "Clearfield City Hall and Justice Center, with the Wasatch behind"
+  },
+  "clinton": {
+    "file": "File:Ben Lomand Mountain (Utah) - panoramio.jpg",
+    "caption": "Ben Lomond Peak, northeast of Clinton"
+  },
+  "west-point": {
+    "file": "File:Great Salt Lake Sunset.jpg",
+    "caption": "Great Salt Lake at sunset, west of West Point"
+  },
+  "south-weber": "File:7500 South 1450 East, South Weber.JPG",
+  "roy": {
+    "file": "File:Hill Aerospace Museum, building & airpark.jpg",
+    "caption": "Hill Aerospace Museum, next door to Roy"
+  },
+  "riverdale": {
+    "file": "File:MtOgden.JPG",
+    "caption": "Mount Ogden, the peak east of Riverdale"
+  },
+  "ogden": "File:Historic 25th Street.jpg",
+  "mountain-green": {
+    "file": "File:Trappers Loop south.jpg",
+    "caption": "Trappers Loop, the road north out of Mountain Green"
+  }
 }
