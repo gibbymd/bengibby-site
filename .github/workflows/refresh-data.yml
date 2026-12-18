@@ -1,10 +1,11 @@
-name: Refresh market data
+name: Refresh market data (weekly)
 
 on:
   schedule:
-    # 13:17 UTC on the 5th and 20th of each month: Realtor.com posts early in the
-    # month, Zillow mid-month, and mortgage rates come out weekly.
-    - cron: "17 13 5,20 * *"
+    # Every Friday at 13:17 UTC (6:17 AM in Utah in winter, 7:17 AM in summer):
+    # home values, listing data, Census figures, drive times and rates.
+    # Mortgage rates also refresh every morning in refresh-rates.yml.
+    - cron: "17 13 * * 5"
   workflow_dispatch:
     inputs:
       discover_gates:

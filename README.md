@@ -30,7 +30,7 @@ Each one is marked on the page with a small "PLACEHOLDER" label (`<small class="
   - Freddie Mac mortgage rates from FRED
   - U.S. Census Bureau American Community Survey 5-year estimates (income, taxes, commutes, veterans, schools-age households)
   - OpenStreetMap drive times via the public OSRM server
-- `.github/workflows/refresh-data.yml` runs both scripts on the 5th and 20th of each month, commits any changes and republishes the site. Run it any time from the Actions tab with "Run workflow".
+- `.github/workflows/refresh-data.yml` runs both scripts every Friday morning, and `.github/workflows/refresh-rates.yml` pulls just the mortgage rates every morning. Each commits and republishes the site only when the numbers changed. Run either any time from the Actions tab with "Run workflow".
 - If a source fails, the last good numbers stay on the page and `data/market.json` records the error under `status`.
 - Optional: add a free Census API key as the repository secret `CENSUS_API_KEY` if the Census API ever starts refusing requests without one.
 - Once a year (DoD usually publishes in December), add the next year's BAH rates to `data/bah.json`.

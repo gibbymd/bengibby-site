@@ -308,20 +308,35 @@ def main():
     if "--discover-gates" in sys.argv:
         discover_gates()
         return
+    # --only=rates (the daily run) pulls just the mortgage rates; no flag pulls everything.
+    only = next((a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--only=")), None)
     old = json.load(open(OUT)) if os.path.exists(OUT) else {}
     data = dict(old)
     status = dict(old.get("status", {}))
+    changed, tried, ok = [], 0, 0
     for key, fn in (("rates", fetch_rates), ("zillow", fetch_zillow), ("realtor", fetch_realtor),
                     ("census", fetch_census), ("drive", fetch_drive)):
+        if only and key not in only:
+            continue
+        tried += 1
         try:
             data[key] = fn()
+            ok += 1
             status[key] = dict(ok=True, fetched=NOW.isoformat(timespec="minutes"))
-            print(f"ok   {key}")
+            if json.dumps(data[key], sort_keys=True) != json.dumps(old.get(key), sort_keys=True):
+                changed.append(key)
+            print(f"ok   {key}{' (changed)' if key in changed else ' (no change)'}")
         except Exception as e:
             st = status.get(key, {})
             st.update(ok=False, error=str(e)[:300], tried=NOW.isoformat(timespec="minutes"))
             status[key] = st
             print(f"FAIL {key}: {e}", file=sys.stderr)
+    if tried and not ok:
+        sys.exit(1)
+    if not changed:
+        # Leave the file untouched, so the pages rebuild the same and nothing is committed.
+        print("No new data")
+        return
     # Keep a monthly history of ZIP listing data so trends build up over time.
     hist = data.get("realtor_history", {})
     for z, r in (data.get("realtor") or {}).items():
@@ -333,8 +348,6 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(data, f, indent=1, sort_keys=True)
-    if not any(s.get("ok") for s in status.values()):
-        sys.exit(1)
 
 
 if __name__ == "__main__":

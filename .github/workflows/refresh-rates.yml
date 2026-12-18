@@ -1,0 +1,50 @@
+name: Refresh mortgage rates (daily)
+
+on:
+  schedule:
+    # Every day at 14:23 UTC (7:23 AM in Utah in winter, 8:23 AM in summer).
+    # Freddie Mac publishes its rate survey on Thursdays, so the new rate shows
+    # up on the site by the next morning. Nothing is committed on days the rate
+    # hasn't changed.
+    - cron: "23 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull mortgage rates
+        run: python scripts/refresh.py --only=rates
+      - name: Rebuild pages
+        run: python scripts/render.py
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data towns hill-afb.html calculators.html listings index.html
+          if git diff --cached --quiet; then
+            echo "No changes"
+            echo "changed=no" >> "$GITHUB_ENV"
+          else
+            git commit -m "Refresh mortgage rates $(date -u +%Y-%m-%d)"
+            git push
+            echo "changed=yes" >> "$GITHUB_ENV"
+          fi
+      - name: Republish the site
+        if: env.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will rebuild on its own"

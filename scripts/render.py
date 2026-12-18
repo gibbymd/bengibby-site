@@ -283,7 +283,7 @@ def src_list(t=None, photos_note=False):
         items.append("Town photos: Wikimedia Commons, used under each photographer's free license. Credits are on each town's page.")
     when = day_name(D["updated"]) if D.get("updated") else ""
     return ('<ul class="sources">' + "".join(f"<li>{i}</li>" for i in items) +
-            f'<li>This page rebuilds itself from these sources twice a month. Last rebuilt {when}.</li></ul>')
+            f'<li>This page checks these sources every Friday, and mortgage rates every morning. Last updated {when}.</li></ul>')
 
 
 def town_summary(t):
@@ -450,7 +450,7 @@ def town_page(t, others):
         if part.startswith('<section class="band'):
             body[i] = re.sub(r'^<section class="band( alt)?', '<section class="band' + (' alt' if n % 2 else ''), part)
             n += 1
-    desc = f"{name}, Utah home values, homes for sale, days on market, property taxes, commutes to Hill AFB and schools, refreshed twice a month."
+    desc = f"{name}, Utah home values, homes for sale, days on market, property taxes, commutes to Hill AFB and schools, refreshed every week."
     return page(f"Living in {name}, Utah: home prices, taxes and commutes | Ben Gibby", desc, "\n".join(body), "../")
 
 
