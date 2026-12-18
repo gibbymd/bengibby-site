@@ -27,11 +27,11 @@
   "card": "assets/towns/farmington-card.jpg"
  },
  "syracuse": {
-  "file": "File:SyracuseUtah.jpeg",
-  "artist": "Ntsimp",
-  "license": "Public domain",
-  "license_url": "",
-  "page": "https://commons.wikimedia.org/wiki/File:SyracuseUtah.jpeg",
+  "file": "File:Sunset on the Great Salt Lake (15705086635).jpg",
+  "artist": "Shaun Fisher",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunset_on_the_Great_Salt_Lake_(15705086635).jpg",
   "hero": "assets/towns/syracuse.jpg",
   "card": "assets/towns/syracuse-card.jpg"
  },
