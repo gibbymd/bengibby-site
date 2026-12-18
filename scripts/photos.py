@@ -114,13 +114,13 @@ def candidates(t):
         desc = clean(md.get("ImageDescription", {}).get("value"))[:200]
         if BAD.search(title):
             why.append("map, sign or document")
-        score = (3 if found[title] == "wikipedia" else 0) + (2 if found[title] == "category" else 0)
+        score = (3 if found.get(title, "search") == "wikipedia" else 0) + (2 if found.get(title, "search") == "category" else 0)
         score += 2 if GOOD.search(title + " " + desc) else 0
         score += min(w, 4000) / 2000
         if town.lower() not in (title + " " + desc).lower():
             score -= 2
         rows.append(dict(
-            file=title, source=found[title], ok=not why, why=why, score=round(score, 2),
+            file=title, source=found.get(title, "search"), ok=not why, why=why, score=round(score, 2),
             width=w, height=h, license=lic, license_url=md.get("LicenseUrl", {}).get("value", ""),
             artist=clean(md.get("Artist", {}).get("value")) or "Unknown",
             credit_needed=md.get("AttributionRequired", {}).get("value", "true") != "false",
