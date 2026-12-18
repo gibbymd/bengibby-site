@@ -12,7 +12,6 @@ Each one is marked on the page with a small "PLACEHOLDER" label (`<small class="
 - One-line description for each service (`svc` array in the script)
 - Bio (About section)
 - Three reviews (Reviews section). Replace them with real client reviews used with permission, or remove the section
-- Email address shown and the booking button (Contact section)
 - Privacy policy link (footer)
 
 ## Before pointing the domain here
