@@ -10,6 +10,11 @@
     "miles": 28.9,
     "minutes": 35,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 3.3,
+    "minutes": 6,
+    "name": "Hill AFB South Gate"
    }
   },
   "clinton": {
@@ -22,6 +27,11 @@
     "miles": 31.8,
     "minutes": 38,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 6.2,
+    "minutes": 10,
+    "name": "Hill AFB South Gate"
    }
   },
   "farmington": {
@@ -34,6 +44,11 @@
     "miles": 17.3,
     "minutes": 23,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 11.2,
+    "minutes": 16,
+    "name": "Hill AFB South Gate"
    }
   },
   "kaysville": {
@@ -46,6 +61,11 @@
     "miles": 21.5,
     "minutes": 28,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 6.0,
+    "minutes": 10,
+    "name": "Hill AFB South Gate"
    }
   },
   "layton": {
@@ -58,6 +78,11 @@
     "miles": 24.2,
     "minutes": 30,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 3.9,
+    "minutes": 8,
+    "name": "Hill AFB South Gate"
    }
   },
   "mountain-green": {
@@ -70,6 +95,11 @@
     "miles": 35.0,
     "minutes": 44,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 12.6,
+    "minutes": 18,
+    "name": "Hill AFB South Gate"
    }
   },
   "ogden": {
@@ -82,6 +112,11 @@
     "miles": 37.6,
     "minutes": 45,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 12.0,
+    "minutes": 17,
+    "name": "Hill AFB South Gate"
    }
   },
   "riverdale": {
@@ -94,6 +129,11 @@
     "miles": 33.9,
     "minutes": 40,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 8.3,
+    "minutes": 12,
+    "name": "Hill AFB South Gate"
    }
   },
   "roy": {
@@ -106,6 +146,11 @@
     "miles": 32.0,
     "minutes": 37,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 6.4,
+    "minutes": 9,
+    "name": "Hill AFB South Gate"
    }
   },
   "south-weber": {
@@ -118,6 +163,11 @@
     "miles": 28.8,
     "minutes": 36,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 6.4,
+    "minutes": 10,
+    "name": "Hill AFB South Gate"
    }
   },
   "syracuse": {
@@ -130,6 +180,11 @@
     "miles": 29.6,
     "minutes": 36,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 6.1,
+    "minutes": 12,
+    "name": "Hill AFB South Gate"
    }
   },
   "west-point": {
@@ -142,6 +197,11 @@
     "miles": 32.5,
     "minutes": 40,
     "name": "downtown Salt Lake City"
+   },
+   "south_gate": {
+    "miles": 6.8,
+    "minutes": 12,
+    "name": "Hill AFB South Gate"
    }
   }
  },
@@ -1275,28 +1335,28 @@
  },
  "status": {
   "census": {
-   "error": "Census ACS not available: Expecting value: line 1 column 1 (char 0)",
+   "error": "Census ACS not available: 2023: Expecting value: line 1 column 1 (char 0); b'<html style=\"font-size: 14px;\">\\n\\n<head>\\n    <title>Missing Key</title>\\n    <link rel=\"icon\" type=\"image/x-icon\" href=\"fa'",
    "ok": false,
-   "tried": "2026-12-18T03:28+00:00"
+   "tried": "2026-12-18T03:30+00:00"
   },
   "drive": {
-   "fetched": "2026-12-18T03:28+00:00",
+   "fetched": "2026-12-18T03:30+00:00",
    "ok": true
   },
   "rates": {
-   "fetched": "2026-12-18T03:28+00:00",
+   "fetched": "2026-12-18T03:30+00:00",
    "ok": true
   },
   "realtor": {
-   "fetched": "2026-12-18T03:28+00:00",
+   "fetched": "2026-12-18T03:30+00:00",
    "ok": true
   },
   "zillow": {
-   "fetched": "2026-12-18T03:28+00:00",
+   "fetched": "2026-12-18T03:30+00:00",
    "ok": true
   }
  },
- "updated": "2026-12-18T03:28+00:00",
+ "updated": "2026-12-18T03:30+00:00",
  "zillow": {
   "clearfield": {
    "latest": 406384,
