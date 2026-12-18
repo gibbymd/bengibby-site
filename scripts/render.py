@@ -151,6 +151,73 @@ def chart(series, label):
             f'<polygon class="ar" points="{area}"/><polyline class="ln" points="{pts}"/>{years}</svg>')
 
 
+# ---------------------------------------------------------------- mini map
+_UM = os.path.join(ROOT, "data", "utah_map.json")
+UMAP = json.load(open(_UM)) if os.path.exists(_UM) else None
+HILL = (41.124, -111.973)   # middle of the base, for the map marker only
+SLC = (40.7608, -111.8910)
+
+
+def mini_map(t):
+    """Two-panel inline SVG: all of Utah with a box around the area, and a close-up with the town marked."""
+    if not UMAP:
+        return ""
+    import math
+    W, H, gap = 600, 290, 24
+    # left panel: Utah
+    u = dict(x0=-114.25, x1=-108.85, y0=36.8, y1=42.2)
+    kx = math.cos(math.radians(39.5))
+    uh = H - 20
+    uw = uh * (u["x1"] - u["x0"]) * kx / (u["y1"] - u["y0"])
+    UX = lambda lon: 10 + (lon - u["x0"]) / (u["x1"] - u["x0"]) * uw
+    UY = lambda lat: 10 + (u["y1"] - lat) / (u["y1"] - u["y0"]) * uh
+    # right panel: close-up of Davis, Weber and Morgan counties
+    z = dict(x0=-112.32, x1=-111.70, y0=40.93, y1=41.28)
+    kz = math.cos(math.radians(41.1))
+    zx0 = 10 + uw + gap
+    zw = W - zx0 - 10
+    zh = zw * (z["y1"] - z["y0"]) / ((z["x1"] - z["x0"]) * kz)
+    zy0 = 10 + (uh - zh) / 2
+    ZX = lambda lon: zx0 + (lon - z["x0"]) / (z["x1"] - z["x0"]) * zw
+    ZY = lambda lat: zy0 + (z["y1"] - lat) / (z["y1"] - z["y0"]) * zh
+
+    def path(rings, X, Y):
+        return "".join("M" + "L".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in r) + "Z" for r in rings)
+
+    lakes = UMAP["lakes"].values()
+    left = (f'<path class="st" d="{path([UMAP["utah"]], UX, UY)}"/>' +
+            "".join(f'<path class="lk" d="{path(r, UX, UY)}"/>' for r in lakes))
+    bx0, by0, bx1, by1 = UX(z["x0"]), UY(z["y1"]), UX(z["x1"]), UY(z["y0"])
+    left += (f'<circle class="ref" cx="{UX(SLC[1]):.1f}" cy="{UY(SLC[0]):.1f}" r="3"/>'
+             f'<text x="{UX(SLC[1]) + 7:.1f}" y="{UY(SLC[0]) + 4:.1f}">Salt Lake City</text>'
+             f'<rect class="box" x="{bx0:.1f}" y="{by0:.1f}" width="{bx1 - bx0:.1f}" height="{by1 - by0:.1f}"/>'
+             f'<text class="cap" x="{10 + uw / 2:.1f}" y="{UY(37.25):.1f}" text-anchor="middle">UTAH</text>')
+    # lines from the box to the close-up
+    links = (f'<line class="lnk" x1="{bx1:.1f}" y1="{by0:.1f}" x2="{zx0:.1f}" y2="{zy0:.1f}"/>'
+             f'<line class="lnk" x1="{bx1:.1f}" y1="{by1:.1f}" x2="{zx0:.1f}" y2="{zy0 + zh:.1f}"/>')
+    right = (f'<clipPath id="zc"><rect x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/></clipPath>'
+             f'<rect class="land" x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/>'
+             f'<g clip-path="url(#zc)">' + "".join(f'<path class="lk" d="{path(r, ZX, ZY)}"/>' for r in lakes) +
+             f'<text class="wl" x="{ZX(-112.25):.1f}" y="{ZY(41.02):.1f}">Great Salt Lake</text></g>'
+             f'<rect class="frame" x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/>')
+    for o in TOWNS:
+        if o["slug"] != t["slug"]:
+            right += f'<circle class="ot" cx="{ZX(o["lon"]):.1f}" cy="{ZY(o["lat"]):.1f}" r="3"/>'
+    hx, hy = ZX(HILL[1]), ZY(HILL[0])
+    right += (f'<rect class="afb" x="{hx - 5:.1f}" y="{hy - 5:.1f}" width="10" height="10" rx="2"/>'
+              f'<text x="{hx + 9:.1f}" y="{hy + 4:.1f}">Hill AFB</text>')
+    if t["slug"] != "ogden":
+        ox, oy = ZX(-111.9738), ZY(41.2230)
+        right += f'<text x="{ox + 7:.1f}" y="{oy - 6:.1f}">Ogden</text>'
+    tx, ty = ZX(t["lon"]), ZY(t["lat"])
+    anchor, dx = ("end", -11) if tx > zx0 + zw * 0.72 else ("start", 11)
+    right += (f'<circle class="me" cx="{tx:.1f}" cy="{ty:.1f}" r="7"/>'
+              f'<text class="mel" x="{tx + dx:.1f}" y="{ty + 5:.1f}" text-anchor="{anchor}">{E(t["name"])}</text>')
+    label = f'Map: where {t["name"]} is in Utah, with Hill AFB and nearby towns'
+    return (f'<svg class="umap" viewBox="0 0 {W} {H}" role="img" aria-label="{E(label)}">'
+            f'{left}{links}{right}</svg>')
+
+
 def src_list(t=None, photos_note=False):
     st = D.get("status", {})
     items = []
@@ -168,6 +235,7 @@ def src_list(t=None, photos_note=False):
         items.append(f'People, income, taxes and commutes: <a href="https://data.census.gov/">U.S. Census Bureau</a> American Community Survey 5-year estimates, {c["period"]}.')
     if D.get("drive"):
         items.append('Drive times: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, routed with OSRM, without traffic.')
+        if t: items.append('Map: lake outlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a> (public domain).')
     items.append('Schools: <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a> from the Utah State Board of Education.')
     if t and t["slug"] in PHOTOS:
         items.append(photo_credit(PHOTOS[t["slug"]], "Top photo") + ".")
@@ -314,9 +382,12 @@ def town_page(t, others):
     trips.sort(key=lambda x: (order.get(x[0], 9), x[1]))
     around = ""
     if trips:
-        around = ('<h2>Getting around</h2><p class="note">Driving time without traffic, from the center of town.</p><div class="kv">' +
+        around = ('<h3>Getting around</h3><p class="note">Driving time without traffic, from the center of town.</p><div class="kv">' +
                   "".join(f"<div><span>{E(n)}</span><b>{m} min, {mi} mi</b></div>" for n, m, mi in trips) + "</div>")
-    body.append(f'''<section class="band"><div class="wrap split"><div>{around}</div>
+    osm = f'https://www.openstreetmap.org/?mlat={t["lat"]}&amp;mlon={t["lon"]}#map=13/{t["lat"]}/{t["lon"]}'
+    where = (f'<h2>Where {E(name)} is</h2>{mini_map(t)}'
+             f'<p class="note">The dots are the other towns on this site. <a href="{osm}">Open {E(name)} in OpenStreetMap</a> for a street map.</p>')
+    body.append(f'''<section class="band"><div class="wrap split"><div>{where}{around}</div>
 <div><h2>Schools</h2><p>{E(name)} is served by <b>{E(t["district"])}</b>. Each school's ratings, test results and enrollment are on the <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a>.</p>
 <div class="ph"><b>Ben's notes on {E(name)} <small class="phl">placeholder</small></b>Which neighborhoods Ben's buyers ask about most, what is being built, and what to know about traffic and schools in {E(name)}.</div></div></div></section>''')
 

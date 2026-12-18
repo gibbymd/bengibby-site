@@ -199,3 +199,20 @@ table.data th button:focus-visible{outline:3px solid var(--tan)}
 .tcard img,.tcard .noimg{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--soft)}
 .tcard span{display:block;padding:10px 12px 12px;font-size:14px;color:var(--muted)}
 .tcard b{display:block;font-size:17px;color:var(--ink)}
+.umap{width:100%;height:auto;margin:8px 0 10px;color:var(--ink)}
+.umap text{font:12px Figtree,sans-serif;fill:var(--muted)}
+.umap .st{fill:var(--soft);stroke:var(--muted);stroke-width:1.2;stroke-linejoin:round}
+.umap .land{fill:var(--soft)}
+.umap .frame{fill:none;stroke:var(--muted);stroke-width:1.2}
+.umap .lk{fill:light-dark(#cfe0ec,#1f3a66);stroke:none;fill-rule:evenodd}
+.umap .wl{font-style:italic;fill:light-dark(#4d6e8a,#9fbde0)}
+.umap .box{fill:none;stroke:var(--tan);stroke-width:2}
+.umap .lnk{stroke:var(--tan);stroke-width:1;stroke-dasharray:3 3}
+.umap .ref{fill:var(--muted)}
+.umap .cap{font-weight:600;letter-spacing:.12em;fill:var(--muted)}
+.umap .ot{fill:var(--bg);stroke:var(--muted);stroke-width:1.5}
+.umap .afb{fill:var(--navy);stroke:var(--bg);stroke-width:1.5}
+:root[data-theme=dark] .umap .afb{fill:var(--tan2)}
+.umap .me{fill:var(--tan);stroke:var(--bg);stroke-width:2.5}
+.umap .mel{font-size:15px;font-weight:600;fill:var(--ink)}
+.split h3{margin-top:28px}
