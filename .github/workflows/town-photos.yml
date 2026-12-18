@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Pillow (resizes photos for the web)
+        run: pip install pillow
       - name: Find and download photos
         run: python scripts/photos.py
       - name: Rebuild pages

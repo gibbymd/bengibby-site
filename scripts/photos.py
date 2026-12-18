@@ -27,6 +27,22 @@ OUT = ROOT / "assets" / "towns"
 PICKS = ROOT / "data" / "photo_picks.json"
 FREE = re.compile(r"^(cc0|cc[ -]by(-sa)?( \d(\.\d)?)?|public domain|pd\b|pd-)", re.I)
 BAD = re.compile(r"map|seal|logo|flag|locator|diagram|chart|coat of arms|plat|sign\b|signage|interior|document|census|svg", re.I)
+# Extra Commons searches per town, for landmarks the town category misses.
+EXTRA = {
+    "layton": ["Layton Utah Wasatch", "Kays Crossing Layton"],
+    "kaysville": ["Kaysville Main Street", "Kaysville Utah mountains", "Kaysville Utah"],
+    "farmington": ["Lagoon Amusement Park", "Farmington Bay Utah", "Station Park Farmington", "Farmington Canyon Utah"],
+    "syracuse": ["Antelope Island causeway", "Syracuse Utah"],
+    "clearfield": ["Clearfield Utah"],
+    "clinton": ["Clinton Utah", "Clinton, Utah"],
+    "west-point": ["West Point Utah", "West Point, Utah farm"],
+    "south-weber": ["Weber Canyon Utah", "South Weber Utah"],
+    "roy": ["Roy Utah", "Roy station FrontRunner"],
+    "riverdale": ["Riverdale Utah", "Weber River Riverdale"],
+    "ogden": ["Ogden Union Station", "Historic 25th Street Ogden", "Ogden Utah skyline", "Ogden Utah downtown",
+              "Ben Lomond Peak Ogden", "Ogden River Parkway"],
+    "mountain-green": ["Mountain Green Utah", "Morgan County Utah valley", "Weber River Morgan Utah"],
+}
 GOOD = re.compile(r"skyline|downtown|main street|park|mountain|view|panorama|overlook|lake|river|canyon|trail|sunset|valley|street|station|aerial|wasatch|peak|city hall|center", re.I)
 
 
@@ -57,6 +73,16 @@ def download(url, path, tries=3):
     return 0
 
 
+def shrink(src, dest, width, quality):
+    """Resize to width and save as a web JPEG. Needs Pillow."""
+    from PIL import Image
+    im = Image.open(src).convert("RGB")
+    if im.width > width:
+        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    im.save(dest, "JPEG", quality=quality, optimize=True, progressive=True)
+    return dest.stat().st_size
+
+
 def clean(s):
     s = re.sub(r"<[^>]+>", "", s or "")
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
@@ -67,7 +93,7 @@ def file_info(titles):
     out = {}
     for i in range(0, len(titles), 40):
         d = get(API, {"action": "query", "titles": "|".join(titles[i:i + 40]), "prop": "imageinfo",
-                      "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1800})
+                      "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1920})
         for p in d.get("query", {}).get("pages", []):
             ii = (p.get("imageinfo") or [None])[0]
             if ii:
@@ -92,6 +118,11 @@ def candidates(t):
                   "srnamespace": 6, "srlimit": 40})
     for m in d.get("query", {}).get("search", []):
         add(m["title"], "search")
+    for q in EXTRA.get(t["slug"], []):
+        d = get(API, {"action": "query", "list": "search", "srsearch": f"{q} filetype:bitmap",
+                      "srnamespace": 6, "srlimit": 25})
+        for m in d.get("query", {}).get("search", []):
+            add(m["title"], "extra")
     d = get(WP_API, {"action": "query", "titles": place, "prop": "pageimages", "piprop": "name",
                      "pilicense": "free", "redirects": 1})
     for p in d.get("query", {}).get("pages", []):
@@ -140,7 +171,7 @@ def main():
         rows = candidates(t)
         ok = [r for r in rows if r["ok"]]
         review[s] = [{k: r[k] for k in ("file", "source", "score", "width", "height", "license", "artist",
-                                          "description", "page", "thumb", "ok", "why")} for r in rows[:15]]
+                                          "description", "page", "thumb", "ok", "why")} for r in ([r for r in rows if r["ok"]][:30] or rows[:5])]
         choice = None
         want = picks.get(s)
         if want:
@@ -167,14 +198,12 @@ def main():
         print("  using", choice["file"], "|", choice["license"], "|", choice["artist"])
         big = OUT / f"{s}.jpg"
         small = OUT / f"{s}-card.jpg"
-        n1 = download(choice["thumb"], big)
-        card_url = re.sub(r"/\d+px-", "/640px-", choice["thumb"])
-        n2 = download(card_url, small)
-        print(f"  saved {n1} and {n2} bytes")
-        if not n1:
+        raw = OUT / f"{s}.src"
+        if not download(choice["thumb"], raw):
             continue
-        if not n2:
-            small.write_bytes(big.read_bytes())
+        n1, n2 = shrink(raw, big, 1600, 74), shrink(raw, small, 640, 72)
+        raw.unlink()
+        print(f"  saved {n1} and {n2} bytes")
         photos[s] = dict(file=choice["file"], artist=choice["artist"], license=choice["license"],
                          license_url=choice["license_url"], page=choice["page"],
                          hero=f"assets/towns/{s}.jpg", card=f"assets/towns/{s}-card.jpg")
@@ -196,7 +225,7 @@ def write_review(review, photos):
         parts.append(f"<h2>{html.escape(t['name'])}</h2>")
         for i, r in enumerate(review.get(s, [])):
             cls = "used" if photos.get(s, {}).get("file") == r["file"] else ("" if r["ok"] else "no")
-            th = re.sub(r"/\d+px-", "/320px-", r["thumb"])
+            th = re.sub(r"/\d+px-", "/330px-", r["thumb"])
             parts.append(f'<figure class="{cls}"><img loading="lazy" src="{html.escape(th)}"><figcaption>'
                          f'{i + 1}. {html.escape(r["file"][5:])}<br>{html.escape(r["license"])} · {r["width"]}x{r["height"]}'
                          f' · {html.escape(r["source"])}{" · " + html.escape(", ".join(r["why"])) if r["why"] else ""}'
