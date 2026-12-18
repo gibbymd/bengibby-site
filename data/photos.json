@@ -9,13 +9,14 @@
   "card": "assets/towns/layton-card.jpg"
  },
  "kaysville": {
-  "file": "File:Old Kaysville Utah City Hall.jpeg",
+  "file": "File:Kaysville Tabernacle of the LDS Church.jpeg",
   "artist": "Ntsimp",
-  "license": "CC0",
-  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "page": "https://commons.wikimedia.org/wiki/File:Old_Kaysville_Utah_City_Hall.jpeg",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Kaysville_Tabernacle_of_the_LDS_Church.jpeg",
   "hero": "assets/towns/kaysville.jpg",
-  "card": "assets/towns/kaysville-card.jpg"
+  "card": "assets/towns/kaysville-card.jpg",
+  "caption": "The Kaysville Tabernacle on Main Street, built in 1912"
  },
  "farmington": {
   "file": "File:Farmington bay to wastach mountains (15334133759).jpg",
