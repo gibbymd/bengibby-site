@@ -210,7 +210,8 @@ def main():
         time.sleep(1)
     (ROOT / "data" / "photos.json").write_text(json.dumps(photos, indent=1, ensure_ascii=False) + "\n")
     (ROOT / "data" / "photo_candidates.json").write_text(json.dumps(review, indent=1, ensure_ascii=False) + "\n")
-    write_review(review, photos)
+    if os.environ.get("PHOTO_REVIEW"):  # optional sheet for picking by eye; not kept on the site
+        write_review(review, photos)
     print(f"photos for {len(photos)} of {len(TOWNS)} towns")
 
 
