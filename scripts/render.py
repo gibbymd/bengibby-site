@@ -23,6 +23,17 @@ LOGO = ('<svg viewBox="0 0 586 586" aria-hidden="true"><rect width="586" height=
 
 
 # ---------------------------------------------------------------- helpers
+
+def asset_ver(name):
+    """Short hash of an asset file, so browsers fetch the new copy after a change."""
+    import hashlib, pathlib
+    path = pathlib.Path(__file__).resolve().parent.parent / "assets" / name
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:8]
+
+
+CSS_V = asset_ver("site.css")
+HILL_V = asset_ver("hill.js")
+
 def money(v, short=False):
     if v is None:
         return "n/a"
@@ -79,7 +90,7 @@ def page(title, desc, body, prefix, extra_head=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}assets/site.css">
+<link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_V}">
 {extra_head}</head>
 <body>
 <header>
@@ -414,7 +425,7 @@ def hill_page():
 <p class="sources">Housing allowance: {E(BAH["source"])}</p>
 </div></section>
 <script>window.HILL={json.dumps(payload, separators=(",", ":"))};</script>
-<script src="assets/hill.js"></script>'''
+<script src="assets/hill.js?v={HILL_V}"></script>'''
     return page("Moving to Hill AFB: what your BAH buys, commutes and a PCS timeline | Ben Gibby",
                 "Calculator for Hill AFB buyers: see what home price your BAH covers, which northern Utah towns fit, drive times to each gate, and a PCS buying timeline.",
                 body, "")

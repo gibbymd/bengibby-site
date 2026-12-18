@@ -3,7 +3,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
   var years = Object.keys(H.bah.years).sort();
-  // Use the rate year in effect today, or the newest one published.
   // Default to the newest published rates, since buyers plan ahead of their move.
   $('year').value = years[years.length - 1];
   var taxes = H.towns.map(function (t) { return t.tax_rate; }).filter(Boolean);
