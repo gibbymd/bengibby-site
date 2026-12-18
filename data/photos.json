@@ -45,22 +45,24 @@
   "card": "assets/towns/clearfield-card.jpg"
  },
  "clinton": {
-  "file": "File:Clinton Utah City Hall.jpeg",
-  "artist": "Ntsimp",
-  "license": "Public domain",
-  "license_url": "",
-  "page": "https://commons.wikimedia.org/wiki/File:Clinton_Utah_City_Hall.jpeg",
+  "file": "File:Ben Lomand Mountain (Utah) - panoramio.jpg",
+  "artist": "wolfaaron",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ben_Lomand_Mountain_(Utah)_-_panoramio.jpg",
   "hero": "assets/towns/clinton.jpg",
-  "card": "assets/towns/clinton-card.jpg"
+  "card": "assets/towns/clinton-card.jpg",
+  "caption": "Ben Lomond Peak, northeast of Clinton"
  },
  "west-point": {
-  "file": "File:SL NW Base Monument West Point Utah.jpeg",
-  "artist": "Ntsimp",
-  "license": "CC0",
-  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "page": "https://commons.wikimedia.org/wiki/File:SL_NW_Base_Monument_West_Point_Utah.jpeg",
+  "file": "File:Great Salt Lake Sunset.jpg",
+  "artist": "Adam Segal-Isaacson",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Great_Salt_Lake_Sunset.jpg",
   "hero": "assets/towns/west-point.jpg",
-  "card": "assets/towns/west-point-card.jpg"
+  "card": "assets/towns/west-point-card.jpg",
+  "caption": "Great Salt Lake at sunset, west of West Point"
  },
  "south-weber": {
   "file": "File:7500 South 1450 East, South Weber.JPG",
@@ -72,22 +74,24 @@
   "card": "assets/towns/south-weber-card.jpg"
  },
  "roy": {
-  "file": "File:FrontRunner at Roy Station 2.JPG",
-  "artist": "An Errant Knight",
-  "license": "CC BY-SA 4.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:FrontRunner_at_Roy_Station_2.JPG",
+  "file": "File:Hill Aerospace Museum, building & airpark.jpg",
+  "artist": "User:Jaydec",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hill_Aerospace_Museum,_building_%26_airpark.jpg",
   "hero": "assets/towns/roy.jpg",
-  "card": "assets/towns/roy-card.jpg"
+  "card": "assets/towns/roy-card.jpg",
+  "caption": "Hill Aerospace Museum, next door to Roy"
  },
  "riverdale": {
-  "file": "File:Riverdale Utah city hall.jpeg",
-  "artist": "Ntsimp",
+  "file": "File:MtOgden.JPG",
+  "artist": "GreenGlass1972 at en.wikipedia",
   "license": "Public domain",
   "license_url": "",
-  "page": "https://commons.wikimedia.org/wiki/File:Riverdale_Utah_city_hall.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:MtOgden.JPG",
   "hero": "assets/towns/riverdale.jpg",
-  "card": "assets/towns/riverdale-card.jpg"
+  "card": "assets/towns/riverdale-card.jpg",
+  "caption": "Mount Ogden, the peak east of Riverdale"
  },
  "ogden": {
   "file": "File:Historic 25th Street.jpg",
@@ -99,12 +103,13 @@
   "card": "assets/towns/ogden-card.jpg"
  },
  "mountain-green": {
-  "file": "File:Mountain Green, United States (Unsplash).jpg",
-  "artist": "Richard Austin rtaustin",
-  "license": "CC0",
-  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "page": "https://commons.wikimedia.org/wiki/File:Mountain_Green,_United_States_(Unsplash).jpg",
+  "file": "File:Trappers Loop south.jpg",
+  "artist": "Highway 89",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Trappers_Loop_south.jpg",
   "hero": "assets/towns/mountain-green.jpg",
-  "card": "assets/towns/mountain-green-card.jpg"
+  "card": "assets/towns/mountain-green-card.jpg",
+  "caption": "Trappers Loop, the road north out of Mountain Green"
  }
 }
