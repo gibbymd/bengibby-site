@@ -129,47 +129,85 @@ ACS_VARS = {
 }
 
 
-def fetch_census():
+def census_derive(v, year, period, source):
+    v = {k: (None if (x is not None and x < -1000) else x) for k, x in v.items()}  # census null codes
+    d = dict(year=year, period=period, source=source)
+    for k in ("population", "median_age", "median_income", "median_value", "median_rent",
+              "median_tax", "median_year_built"):
+        d[k] = v.get(k)
+    pct = lambda a, b: round(100 * a / b, 1) if a is not None and b else None
+    d["owner_pct"] = pct(v.get("owner_occupied"), v.get("occupied"))
+    d["kids_pct"] = pct(v.get("households_kids"), v.get("households"))
+    d["veteran_pct"] = pct(v.get("veterans"), v.get("adults"))
+    deg = [v.get(k) for k in ("ba", "ma", "prof", "phd")]
+    d["degree_pct"] = pct(sum(x for x in deg if x), v.get("age25")) if all(x is not None for x in deg) else None
+    d["commute_min"] = round(v["travel_agg"] / v["commuters"], 1) if v.get("travel_agg") and v.get("commuters") else None
+    d["tax_rate"] = round(100 * d["median_tax"] / d["median_value"], 2) if d["median_tax"] and d["median_value"] else None
+    return d
+
+
+def fetch_census_api(key):
     names = {t["census"].lower(): t["slug"] for t in TOWNS}
     last_err = None
     for year in range(NOW.year - 1, NOW.year - 4, -1):
-        q = urllib.parse.urlencode({"get": "NAME," + ",".join(ACS_VARS), "for": "place:*", "in": "state:49"})
-        url = f"https://api.census.gov/data/{year}/acs/acs5?{q}"
-        key = os.environ.get("CENSUS_API_KEY")
-        if key:
-            url += "&key=" + urllib.parse.quote(key)
+        q = urllib.parse.urlencode({"get": "NAME," + ",".join(ACS_VARS), "for": "place:*", "in": "state:49", "key": key})
         try:
-            raw = get(url)
-            rows = json.loads(raw)
+            rows = json.loads(get(f"https://api.census.gov/data/{year}/acs/acs5?{q}"))
         except Exception as e:
-            last_err = f"{year}: {e}; {raw[:120] if 'raw' in locals() else ''}"
-            raw = b""
-            print(f"census {year} not available: {last_err}", file=sys.stderr)
+            last_err = e
             continue
         head = rows[0]
         out = {}
         for r in rows[1:]:
             slug = names.get(r[0].lower())
-            if not slug:
-                continue
-            v = {ACS_VARS[h]: num(r[i]) for i, h in enumerate(head) if h in ACS_VARS}
-            v = {k: (None if (x is not None and x < -1000) else x) for k, x in v.items()}  # census null codes
-            d = dict(year=year, period=f"{year-4}-{year}")
-            for k in ("population", "median_age", "median_income", "median_value", "median_rent",
-                      "median_tax", "median_year_built"):
-                d[k] = v.get(k)
-            pct = lambda a, b: round(100 * a / b, 1) if a is not None and b else None
-            d["owner_pct"] = pct(v.get("owner_occupied"), v.get("occupied"))
-            d["kids_pct"] = pct(v.get("households_kids"), v.get("households"))
-            d["veteran_pct"] = pct(v.get("veterans"), v.get("adults"))
-            deg = [v.get(k) for k in ("ba", "ma", "prof", "phd")]
-            d["degree_pct"] = pct(sum(x for x in deg if x), v.get("age25")) if all(x is not None for x in deg) else None
-            d["commute_min"] = round(v["travel_agg"] / v["commuters"], 1) if v.get("travel_agg") and v.get("commuters") else None
-            d["tax_rate"] = round(100 * d["median_tax"] / d["median_value"], 2) if d["median_tax"] and d["median_value"] else None
-            out[slug] = d
+            if slug:
+                v = {ACS_VARS[h]: num(r[i]) for i, h in enumerate(head) if h in ACS_VARS}
+                out[slug] = census_derive(v, year, f"{year-4}-{year}", "census.gov")
         if out:
             return out
-    raise RuntimeError(f"Census ACS not available: {last_err}")
+    raise RuntimeError(f"Census API: {last_err}")
+
+
+def fetch_census_reporter():
+    """Same ACS 5-year tables through Census Reporter's free API (no key)."""
+    base = "https://api.censusreporter.org/1.0"
+    geo = {}
+    for t in TOWNS:
+        res = json.loads(get(f"{base}/geo/search?" + urllib.parse.urlencode({"q": t["name"], "sumlevs": "160"})))
+        for r in res.get("results", []):
+            if r.get("full_name", "").lower() == f"{t['name']}, ut".lower():
+                geo[r["full_geoid"]] = t["slug"]
+                break
+        time.sleep(0.3)
+    if not geo:
+        raise RuntimeError("no places matched on Census Reporter")
+    tables = sorted({k.split("_")[0] for k in ACS_VARS})
+    vals = {g: {} for g in geo}
+    release = None
+    for i in range(0, len(tables), 4):
+        q = urllib.parse.urlencode({"table_ids": ",".join(tables[i:i + 4]), "geo_ids": ",".join(geo)})
+        res = json.loads(get(f"{base}/data/show/latest?{q}"))
+        release = res.get("release", release)
+        for g, tabs in res.get("data", {}).items():
+            for var, name in ACS_VARS.items():
+                tid, col = var.split("_")
+                est = tabs.get(tid, {}).get("estimate", {})
+                if est:
+                    vals[g][name] = num(est.get(tid + col[:3]))
+        time.sleep(0.3)
+    years = (release or {}).get("years", "")
+    year = int(years[-4:]) if years[-4:].isdigit() else None
+    return {geo[g]: census_derive(v, year, years, "censusreporter.org") for g, v in vals.items() if v}
+
+
+def fetch_census():
+    key = os.environ.get("CENSUS_API_KEY")
+    if key:
+        try:
+            return fetch_census_api(key)
+        except Exception as e:
+            print(f"census.gov failed, trying Census Reporter: {e}", file=sys.stderr)
+    return fetch_census_reporter()
 
 
 # ---------------------------------------------------------------- Drive times

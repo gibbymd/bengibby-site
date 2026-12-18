@@ -1,3 +1,5 @@
 {
- "south_gate": {"lat": 41.1046, "lon": -111.9733, "note": "Southgate Drive (SR 232) at the South Gate Visitor Center, from OpenStreetMap"}
+ "south_gate": {"lat": 41.1046, "lon": -111.9733, "note": "Southgate Drive (SR 232) at the South Gate Visitor Center; OpenStreetMap"},
+ "west_gate": {"lat": 41.1238, "lon": -112.0181, "note": "650 North in Clearfield, east of I-15 exit 335; military checkpoint node in OpenStreetMap"},
+ "north_gate": {"lat": 41.1520, "lon": -111.9988, "note": "Roy area, south of the old Roy Gate at 5600 South and Missile Way; gate nodes in OpenStreetMap"}
 }
