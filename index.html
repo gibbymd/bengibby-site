@@ -95,6 +95,41 @@
   </div>
 </section>
 
+<section class="band" id="net">
+  <div class="wrap">
+    <h2>What would you walk away with?</h2>
+    <p class="note">Put in a price and what you owe to see your cash at closing. It works out here on the page, and nothing is sent to anyone.</p>
+    <div class="calc">
+      <form id="netform" onsubmit="return false">
+        <div class="row2">
+          <label>Sale price<input id="n_price" type="number" inputmode="numeric" min="0" step="5000" value="500000"></label>
+          <label>Mortgage payoff<input id="n_loan" type="number" inputmode="numeric" min="0" step="1000" value="300000"></label>
+        </div>
+        <div class="row2">
+          <label>Second loan or home equity line<input id="n_loan2" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+          <label>Listing agent fee (%)<input id="n_list" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="3"></label>
+        </div>
+        <div class="row2">
+          <label>Buyer's agent fee, if you offer one (%)<input id="n_buyer" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="2.5"></label>
+          <label>Title, escrow and closing fees (%)<input id="n_title" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="1"></label>
+        </div>
+        <div class="row2">
+          <label>Help with the buyer's costs ($)<input id="n_conc" type="number" inputmode="numeric" min="0" step="500" value="0"></label>
+          <label>Repairs and other costs ($)<input id="n_other" type="number" inputmode="numeric" min="0" step="500" value="0"></label>
+        </div>
+      </form>
+      <div class="out" aria-live="polite">
+        <div class="note">Estimated cash to you at closing</div>
+        <div class="big" id="n_big">…</div>
+        <div class="kv tight" id="n_rows"></div>
+        <p class="note" id="n_detail"></p>
+        <p style="margin-top:14px"><a class="btn navy" id="n_go" href="#sell">Ask Ben for a real value</a></p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">The fees are starting estimates, not quotes, and agent fees are negotiable. A title company's estimate and Ben's pricing plan will be more exact. Property tax owed for the year, HOA fees and any home warranty can also come out at closing.</p>
+  </div>
+</section>
+
 <section class="band" id="buy">
   <div class="wrap split">
     <div>
@@ -190,6 +225,7 @@
   <a href="tel:+18017215170">Call</a><a href="sms:+18017215170">Text</a><a href="#sell">Home value</a>
 </div>
 
+<script src="assets/net.js?v=1" defer></script>
 <script>
 {
 const homes=[
