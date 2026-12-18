@@ -1,0 +1,110 @@
+{
+ "layton": {
+  "file": "File:Layton Commons Park 1.jpg",
+  "artist": "Chadthomas2013",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Layton_Commons_Park_1.jpg",
+  "hero": "assets/towns/layton.jpg",
+  "card": "assets/towns/layton-card.jpg"
+ },
+ "kaysville": {
+  "file": "File:2-5 Cavalry Regiment troops pound the Baghdad streets DVIDS175517.jpg",
+  "artist": "Spc. Joshua E. Powell",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:2-5_Cavalry_Regiment_troops_pound_the_Baghdad_streets_DVIDS175517.jpg",
+  "hero": "assets/towns/kaysville.jpg",
+  "card": "assets/towns/kaysville-card.jpg"
+ },
+ "farmington": {
+  "file": "File:Farmington Substation (43837950172).jpg",
+  "artist": "Ben P L from Provo, USA",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Farmington_Substation_(43837950172).jpg",
+  "hero": "assets/towns/farmington.jpg",
+  "card": "assets/towns/farmington-card.jpg"
+ },
+ "syracuse": {
+  "file": "File:SyracuseUtah.jpeg",
+  "artist": "Ntsimp",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:SyracuseUtah.jpeg",
+  "hero": "assets/towns/syracuse.jpg",
+  "card": "assets/towns/syracuse-card.jpg"
+ },
+ "clearfield": {
+  "file": "File:2012.10.01.120026 View Clearfield City Antelope Island Utah.jpg",
+  "artist": "Hermann Luyken",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:2012.10.01.120026_View_Clearfield_City_Antelope_Island_Utah.jpg",
+  "hero": "assets/towns/clearfield.jpg",
+  "card": "assets/towns/clearfield-card.jpg"
+ },
+ "clinton": {
+  "file": "File:Clinton Utah City Hall.jpeg",
+  "artist": "Ntsimp",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Clinton_Utah_City_Hall.jpeg",
+  "hero": "assets/towns/clinton.jpg",
+  "card": "assets/towns/clinton-card.jpg"
+ },
+ "west-point": {
+  "file": "File:SL NW Base Monument West Point Utah.jpeg",
+  "artist": "Ntsimp",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:SL_NW_Base_Monument_West_Point_Utah.jpeg",
+  "hero": "assets/towns/west-point.jpg",
+  "card": "assets/towns/west-point-card.jpg"
+ },
+ "south-weber": {
+  "file": "File:7500 South 1450 East, South Weber.JPG",
+  "artist": "Diana Michelsen",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:7500_South_1450_East,_South_Weber.JPG",
+  "hero": "assets/towns/south-weber.jpg",
+  "card": "assets/towns/south-weber-card.jpg"
+ },
+ "roy": {
+  "file": "File:Ma's and Pa's Place -- Known from coast to coast, on U.S. 91 (Salt Lake - Ogden Highway), Roy, Utah. The first Ma's and Pa's Café -- 1934 (91083).jpg",
+  "artist": "Eric J. Seaich Co., Salt Lake City, Utah",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Ma%27s_and_Pa%27s_Place_--_Known_from_coast_to_coast,_on_U.S._91_(Salt_Lake_-_Ogden_Highway),_Roy,_Utah._The_first_Ma%27s_and_Pa%27s_Caf%C3%A9_--_1934_(91083).jpg",
+  "hero": "assets/towns/roy.jpg",
+  "card": "assets/towns/roy-card.jpg"
+ },
+ "riverdale": {
+  "file": "File:Riverdale Utah city hall.jpeg",
+  "artist": "Ntsimp",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Riverdale_Utah_city_hall.jpeg",
+  "hero": "assets/towns/riverdale.jpg",
+  "card": "assets/towns/riverdale-card.jpg"
+ },
+ "ogden": {
+  "file": "File:2016 Capitol Christmas Tree Tour Event in OgdenET5A9111 (30890713612).jpg",
+  "artist": "Intermountain Region US Forest Service",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:2016_Capitol_Christmas_Tree_Tour_Event_in_OgdenET5A9111_(30890713612).jpg",
+  "hero": "assets/towns/ogden.jpg",
+  "card": "assets/towns/ogden-card.jpg"
+ },
+ "mountain-green": {
+  "file": "File:Mountain Green Utah Fire District.jpeg",
+  "artist": "Ntsimp",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Mountain_Green_Utah_Fire_District.jpeg",
+  "hero": "assets/towns/mountain-green.jpg",
+  "card": "assets/towns/mountain-green-card.jpg"
+ }
+}
