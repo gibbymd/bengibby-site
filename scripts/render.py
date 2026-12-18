@@ -198,7 +198,7 @@ def mini_map(t):
     right = (f'<clipPath id="zc"><rect x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/></clipPath>'
              f'<rect class="land" x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/>'
              f'<g clip-path="url(#zc)">' + "".join(f'<path class="lk" d="{path(r, ZX, ZY)}"/>' for r in lakes) +
-             f'<text class="wl" x="{ZX(-112.25):.1f}" y="{ZY(41.02):.1f}">Great Salt Lake</text></g>'
+             f'<text class="wl" x="{ZX(-112.205):.1f}" y="{ZY(40.975):.1f}">Great Salt Lake</text></g>'
              f'<rect class="frame" x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/>')
     for o in TOWNS:
         if o["slug"] != t["slug"]:
