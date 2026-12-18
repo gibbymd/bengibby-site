@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=8286b57a">
+<link rel="stylesheet" href="assets/site.css?v=421c8681">
 </head>
 <body>
 <a class="skip" href="#top">Skip to main content</a>
@@ -225,7 +225,7 @@
         <div><span>Office</span>1424 S Legend Hills Dr, Suite 100, Clearfield, UT 84015</div>
         <div><span>Email</span>ben@bengibby.com <small class="phl">placeholder</small></div>
       </div>
-      <p><a class="btn navy" href="#contact">Book a free 20-minute call</a> <small class="phl">placeholder</small></p>
+      <p><a class="btn navy" href="#contact" id="callBtn" aria-haspopup="dialog">Book a free 20-minute call</a></p>
     </div>
     <form id="msgForm" novalidate data-check data-send="contact">
       <div class="row2">
@@ -252,6 +252,29 @@
   <div class="wrap legal">© 2026 Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity.</div>
 </footer>
 
+<dialog class="modal" id="callDlg" aria-labelledby="callTtl" aria-describedby="callSub">
+  <div class="mhead">
+    <div><h2 id="callTtl">Book a free 20-minute call</h2><p id="callSub">Tell Ben what times work and he'll reach out to set up your call.</p></div>
+    <button class="x" type="button" aria-label="Close">&times;</button>
+  </div>
+  <form id="callForm" novalidate data-check data-send="call">
+    <div class="row2">
+      <div class="fld"><label for="c-name">Name <span class="req">(required)</span></label><input id="c-name" name="name" autocomplete="name" required data-v="name" aria-describedby="c-name-err"><p class="err" id="c-name-err" hidden></p></div>
+      <div class="fld"><label for="c-contact">Phone or email <span class="req">(required)</span></label><input id="c-contact" name="contact" autocomplete="tel" required data-v="contact" aria-describedby="c-contact-err"><p class="err" id="c-contact-err" hidden></p></div>
+    </div>
+    <label>Best days and times<input id="c-days" name="days" placeholder="Weekday evenings, Saturday morning"></label>
+    <fieldset class="opts"><legend>How should Ben reach you?</legend>
+      <label><input type="radio" name="how" value="Phone call" checked> Phone call</label>
+      <label><input type="radio" name="how" value="Video call"> Video call</label>
+    </fieldset>
+    <label>Anything Ben should know? (optional)<textarea id="c-msg" name="message"></textarea></label>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn navy" type="submit">Request a call</button>
+    <div class="done" role="status" tabindex="-1">Thanks! Ben has your request and will reach out to set up your call.</div>
+    <div class="fail" role="alert" tabindex="-1">That didn't go through. Please try again, or call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+  </form>
+</dialog>
+
 <nav class="bar" aria-label="Quick contact">
   <a href="tel:+18017215170">Call</a><a href="sms:+18017215170">Text</a><a href="#sell">Home value</a>
 </nav>
@@ -264,6 +287,21 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 const svc=[["Buying","Our Expertise","Ben sets up a search for the homes you want, tours them with you and negotiates the price and terms."],["Selling","Maximize Your Value","A pricing plan from recent nearby sales, pro photos and wide online exposure, with Ben handling the offers."],["Rental","Find Your Space","Help finding a rental that fits your budget and timing, and advice for owners ready to rent out a home."],["Consultation","Tailored Guidance","A no-pressure sit-down to talk through timing, budget and whether to buy, sell or wait."]];
 document.getElementById("svc").innerHTML=svc.map(([t,g,d])=>`<div><h3>${t}</h3><p class="tag">${g}</p><p>${d} <small class="phl">placeholder</small></p></div>`).join("");
+
+const dlg=document.getElementById("callDlg"),opener=document.getElementById("callBtn");
+if(dlg&&opener&&typeof dlg.showModal==="function"){
+  const f=dlg.querySelector("form");
+  opener.addEventListener("click",e=>{
+    e.preventDefault();
+    if(f.classList.contains("sent")){f.reset();f.classList.remove("sent");}
+    f.classList.remove("failed");
+    dlg.showModal();
+    document.getElementById("c-name").focus();
+  });
+  dlg.querySelector(".x").addEventListener("click",()=>dlg.close());
+  dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
+  dlg.addEventListener("close",()=>opener.focus());
+}
 
 }
 </script>

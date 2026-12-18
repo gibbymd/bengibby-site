@@ -39,11 +39,12 @@ Each one is marked on the page with a small "PLACEHOLDER" label (`<small class="
 
 ## Contact forms
 
-The five "Send to Ben" forms email what the visitor typed to Ben's inbox:
+The "Send to Ben" forms save what the visitor typed and email it to Ben's inbox:
 
 - Home value request (`#sell` on the home page)
 - Home search request (`#buy`)
 - Contact message (`#contact`)
+- Call request: the "Book a free 20-minute call" button opens a pop-up form (without JavaScript it jumps to `#contact` instead)
 - "Ask Ben about this home" on each listing page (built by `scripts/listings.py`)
 
 How it works:
