@@ -172,7 +172,7 @@ def mini_map(t):
     UX = lambda lon: 10 + (lon - u["x0"]) / (u["x1"] - u["x0"]) * uw
     UY = lambda lat: 10 + (u["y1"] - lat) / (u["y1"] - u["y0"]) * uh
     # right panel: close-up of Davis, Weber and Morgan counties
-    z = dict(x0=-112.32, x1=-111.70, y0=40.93, y1=41.28)
+    z = dict(x0=-112.22, x1=-111.72, y0=40.94, y1=41.27)
     kz = math.cos(math.radians(41.1))
     zx0 = 10 + uw + gap
     zw = W - zx0 - 10
@@ -202,10 +202,11 @@ def mini_map(t):
              f'<rect class="frame" x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/>')
     for o in TOWNS:
         if o["slug"] != t["slug"]:
-            right += f'<circle class="ot" cx="{ZX(o["lon"]):.1f}" cy="{ZY(o["lat"]):.1f}" r="3"/>'
+            right += (f'<a href="{o["slug"]}.html"><title>{E(o["name"])}</title>'
+                      f'<circle class="ot" cx="{ZX(o["lon"]):.1f}" cy="{ZY(o["lat"]):.1f}" r="4"/></a>')
     hx, hy = ZX(HILL[1]), ZY(HILL[0])
     right += (f'<rect class="afb" x="{hx - 5:.1f}" y="{hy - 5:.1f}" width="10" height="10" rx="2"/>'
-              f'<text x="{hx + 9:.1f}" y="{hy + 4:.1f}">Hill AFB</text>')
+              f'<text x="{hx:.1f}" y="{hy + 20:.1f}" text-anchor="middle">Hill AFB</text>')
     if t["slug"] != "ogden":
         ox, oy = ZX(-111.9738), ZY(41.2230)
         right += f'<text x="{ox + 7:.1f}" y="{oy - 6:.1f}">Ogden</text>'
@@ -386,7 +387,7 @@ def town_page(t, others):
                   "".join(f"<div><span>{E(n)}</span><b>{m} min, {mi} mi</b></div>" for n, m, mi in trips) + "</div>")
     osm = f'https://www.openstreetmap.org/?mlat={t["lat"]}&amp;mlon={t["lon"]}#map=13/{t["lat"]}/{t["lon"]}'
     where = (f'<h2>Where {E(name)} is</h2>{mini_map(t)}'
-             f'<p class="note">The dots are the other towns on this site. <a href="{osm}">Open {E(name)} in OpenStreetMap</a> for a street map.</p>')
+             f'<p class="note">The other dots are the other towns on this site; tap one to open it. <a href="{osm}">Open {E(name)} in OpenStreetMap</a> for a street map.</p>')
     body.append(f'''<section class="band"><div class="wrap split"><div>{where}{around}</div>
 <div><h2>Schools</h2><p>{E(name)} is served by <b>{E(t["district"])}</b>. Each school's ratings, test results and enrollment are on the <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a>.</p>
 <div class="ph"><b>Ben's notes on {E(name)} <small class="phl">placeholder</small></b>Which neighborhoods Ben's buyers ask about most, what is being built, and what to know about traffic and schools in {E(name)}.</div></div></div></section>''')

@@ -216,3 +216,4 @@ table.data th button:focus-visible{outline:3px solid var(--tan)}
 .umap .me{fill:var(--tan);stroke:var(--bg);stroke-width:2.5}
 .umap .mel{font-size:15px;font-weight:600;fill:var(--ink)}
 .split h3{margin-top:28px}
+.umap a:hover .ot,.umap a:focus .ot{fill:var(--tan);stroke:var(--tan)}
