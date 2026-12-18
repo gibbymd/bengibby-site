@@ -1,0 +1,48 @@
+name: Town photos
+
+# On demand only: finds a free-to-use photo of each town on Wikimedia Commons,
+# saves it in assets/towns/, records the credit in data/photos.json and
+# rebuilds the pages. To choose a different photo for a town, put its Commons
+# file name in data/photo_picks.json (for example {"layton": "File:Name.jpg"})
+# and run this again.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find and download photos
+        run: python scripts/photos.py
+      - name: Rebuild pages
+        run: python scripts/render.py
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/towns data towns hill-afb.html photo-review.html
+          if git diff --cached --quiet; then
+            echo "changed=no" >> "$GITHUB_ENV"
+          else
+            git commit -m "Update town photos $(date -u +%Y-%m-%d)"
+            git push
+            echo "changed=yes" >> "$GITHUB_ENV"
+          fi
+      - name: Republish the site
+        if: env.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will rebuild on its own"

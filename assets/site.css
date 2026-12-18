@@ -187,3 +187,15 @@ table.data th button:focus-visible{outline:3px solid var(--tan)}
 .promo a:hover{border-color:var(--tan)}
 .promo b{display:block;font-size:20px;margin-bottom:6px}
 .promo span{color:var(--muted)}
+/* town photos */
+.page-hero.photo{position:relative;background-color:var(--navy);background-image:linear-gradient(90deg,rgba(11,23,71,.94) 0%,rgba(11,23,71,.78) 50%,rgba(11,23,71,.3) 100%),var(--img);background-size:cover;background-position:center}
+.page-hero.photo .wrap{padding-block:clamp(56px,9vw,128px)}
+.page-hero p.credit{position:absolute;right:14px;bottom:8px;margin:0;max-width:60%;text-align:right;font-size:12px;color:#d3d8ea;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.page-hero p.credit a{color:#fff}
+@media(max-width:700px){.page-hero.photo{background-image:linear-gradient(rgba(11,23,71,.82),rgba(11,23,71,.82)),var(--img)}.page-hero p.credit{position:static;max-width:none;text-align:left;padding:0 max(5vw,16px) 12px}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:36px}
+.tcard{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);text-decoration:none;color:var(--ink);transition:transform .15s}
+.tcard:hover{transform:translateY(-2px)}
+.tcard img,.tcard .noimg{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--soft)}
+.tcard span{display:block;padding:10px 12px 12px;font-size:14px;color:var(--muted)}
+.tcard b{display:block;font-size:17px;color:var(--ink)}

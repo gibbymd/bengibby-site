@@ -8,6 +8,9 @@ from towns import TOWNS, ZIP_NOTES  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROOT, "data", "market.json")))
 BAH = json.load(open(os.path.join(ROOT, "data", "bah.json")))
+_PH = os.path.join(ROOT, "data", "photos.json")
+PHOTOS = {k: v for k, v in (json.load(open(_PH)) if os.path.exists(_PH) else {}).items()
+          if os.path.exists(os.path.join(ROOT, v["hero"]))}
 E = html.escape
 
 INSURANCE_MO = 125      # assumed homeowners insurance per month (shown on the page)
@@ -148,7 +151,7 @@ def chart(series, label):
             f'<polygon class="ar" points="{area}"/><polyline class="ln" points="{pts}"/>{years}</svg>')
 
 
-def src_list(t=None):
+def src_list(t=None, photos_note=False):
     st = D.get("status", {})
     items = []
     z = D.get("zillow", {}).get(t["slug"]) if t else None
@@ -166,6 +169,10 @@ def src_list(t=None):
     if D.get("drive"):
         items.append('Drive times: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, routed with OSRM, without traffic.')
     items.append('Schools: <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a> from the Utah State Board of Education.')
+    if t and t["slug"] in PHOTOS:
+        items.append(photo_credit(PHOTOS[t["slug"]], "Top photo") + ".")
+    elif photos_note and PHOTOS:
+        items.append("Town photos: Wikimedia Commons, used under each photographer's free license. Credits are on each town's page.")
     when = day_name(D["updated"]) if D.get("updated") else ""
     return ('<ul class="sources">' + "".join(f"<li>{i}</li>" for i in items) +
             f'<li>This page rebuilds itself from these sources twice a month. Last rebuilt {when}.</li></ul>')
@@ -196,6 +203,19 @@ def town_summary(t):
                 drive={k: v for k, v in dr.items()})
 
 
+def photo_ver(path):
+    import hashlib
+    return hashlib.sha1(open(os.path.join(ROOT, path), "rb").read()).hexdigest()[:8]
+
+
+def photo_credit(ph, link_text="Photo"):
+    """Credit line with author, license and source, as the license asks."""
+    lic = E(ph["license"])
+    if ph.get("license_url"):
+        lic = f'<a href="{E(ph["license_url"])}">{lic}</a>'
+    return (f'<a href="{E(ph["page"])}">{link_text}</a>: {E(ph["artist"])}, {lic}, via Wikimedia Commons')
+
+
 # ---------------------------------------------------------------- town page
 def town_page(t, others):
     s = t["slug"]
@@ -215,12 +235,16 @@ def town_page(t, others):
         lead.append(f"Homes listed for sale in the area sat a median of {S['dom']} days.")
     if S["gate_min"] is not None:
         lead.append(f"The drive to Hill AFB's {S['gate']} takes about {S['gate_min']} minutes without traffic.")
-    body.append(f'''<section class="page-hero"><div class="wrap">
+    ph = PHOTOS.get(s)
+    hero_attr = (f' class="page-hero photo" style="--img:url(\'../{ph["hero"]}?v={photo_ver(ph["hero"])}\')"' if ph
+                 else ' class="page-hero"')
+    credit = f'<p class="credit">{photo_credit(ph)}</p>' if ph else ""
+    body.append(f'''<section{hero_attr}><div class="wrap">
 <div class="crumbs"><a href="../index.html">Home</a> / <a href="index.html">Towns</a> / {E(name)}</div>
 <h1>Living in {E(name)}, Utah</h1>
 <p>{E(" ".join(lead)) if lead else E(name + ", " + t["county"] + ". Market figures are on their way.")}</p>
 <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="https://benjamin-gibby.equity.us">See homes for sale</a><a class="btn line" href="../index.html#contact">Ask Ben about {E(name)}</a></p>
-</div></section>''')
+</div>{credit}</section>''')
 
     # key numbers
     cards = []
@@ -317,15 +341,28 @@ def town_index():
                  + cell(S["gate_min"], f"{S['gate_min']} min" if S["gate_min"] is not None else "")
                  + cell(S["income"], money(S["income"]))
                  + cell(S["tax_rate"], f"{S['tax_rate']:.2f}%") + "</tr>")
+    cards = ""
+    if PHOTOS:
+        tiles = []
+        for t in TOWNS:
+            S = town_summary(t)
+            ph = PHOTOS.get(t["slug"])
+            img = (f'<img src="../{ph["card"]}?v={photo_ver(ph["card"])}" alt="" loading="lazy" width="640" height="427">'
+                   if ph else '<div class="noimg"></div>')
+            facts = ", ".join(x for x in [money(S["value"]) if S["value"] else "",
+                                          f'{S["gate_min"]} min to Hill AFB' if S["gate_min"] is not None else ""] if x)
+            tiles.append(f'<a class="tcard" href="{t["slug"]}.html">{img}<span><b>{E(t["name"])}</b>{E(facts)}</span></a>')
+        cards = '<div class="tgrid">' + "".join(tiles) + "</div>"
     body = f'''<section class="page-hero"><div class="wrap">
 <div class="crumbs"><a href="../index.html">Home</a> / Towns</div>
 <h1>Northern Utah towns, side by side</h1>
 <p>Home values, how fast homes sell, the drive to Hill AFB, incomes and property taxes for {len(TOWNS)} towns Ben works in. Tap a column to sort, or a town for its full guide.</p>
 </div></section>
 <section class="band"><div class="wrap">
+{cards}
 <div class="tblwrap"><table class="data" id="cmp"><thead><tr><th><button type="button">Town</button></th><th class="n"><button type="button">Typical home value</button></th><th class="n"><button type="button">1-year change</button></th><th class="n"><button type="button">Median days listed</button></th><th class="n"><button type="button">Drive to Hill AFB</button></th><th class="n"><button type="button">Household income</button></th><th class="n"><button type="button">Property tax</button></th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note" style="margin-top:12px">Days listed come from ZIP code data, so towns that share a ZIP code show the same figure. Drive time is to the nearest gate, without traffic. Property tax is the median tax paid as a share of median home value.</p>
-<h3 style="margin-top:32px">Where these numbers come from</h3>{src_list()}
+<h3 style="margin-top:32px">Where these numbers come from</h3>{src_list(photos_note=True)}
 </div></section>
 <script>
 (function(){{var t=document.getElementById('cmp');var b=t.tBodies[0];var dir={{}};
