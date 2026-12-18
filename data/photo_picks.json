@@ -4,11 +4,26 @@
  "farmington": "File:Farmington bay to wastach mountains (15334133759).jpg",
  "syracuse": "File:Bison and Wasatch Mountains - Syracuse, Utah.jpg",
  "clearfield": "File:FrontRunner at Clearfield Station 1.JPG",
- "clinton": "File:Clinton Utah City Hall.jpeg",
- "west-point": "File:SL NW Base Monument West Point Utah.jpeg",
+ "clinton": {
+  "file": "File:Ben Lomand Mountain (Utah) - panoramio.jpg",
+  "caption": "Ben Lomond Peak, northeast of Clinton"
+ },
+ "west-point": {
+  "file": "File:Great Salt Lake Sunset.jpg",
+  "caption": "Great Salt Lake at sunset, west of West Point"
+ },
  "south-weber": "File:7500 South 1450 East, South Weber.JPG",
- "roy": "File:FrontRunner at Roy Station 2.JPG",
- "riverdale": "File:Riverdale Utah city hall.jpeg",
+ "roy": {
+  "file": "File:Hill Aerospace Museum, building & airpark.jpg",
+  "caption": "Hill Aerospace Museum, next door to Roy"
+ },
+ "riverdale": {
+  "file": "File:MtOgden.JPG",
+  "caption": "Mount Ogden, the peak east of Riverdale"
+ },
  "ogden": "File:Historic 25th Street.jpg",
- "mountain-green": "File:Mountain Green, United States (Unsplash).jpg"
+ "mountain-green": {
+  "file": "File:Trappers Loop south.jpg",
+  "caption": "Trappers Loop, the road north out of Mountain Green"
+ }
 }
