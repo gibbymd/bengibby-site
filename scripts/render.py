@@ -418,7 +418,8 @@ def town_page(t, others):
                     "".join(f"<div><span>{E(a)}</span><b>{E(b)}</b></div>" for a, b in kv) + "</div></div></section>")
 
     body.append(f'''<section class="band"><div class="wrap split"><div>{around}</div>
-<div><h2>Schools</h2><p>{E(name)} is served by <b>{E(t["district"])}</b>. Each school's ratings, test results and enrollment are on the <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a>.</p>
+<div id="schools"><h2>Schools</h2><p>{E(name)} is served by <b>{E(t["district"])}</b>. Each school's ratings, test results and enrollment are on the <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a>.</p>
+{school_finder(t)}
 <div class="ph"><b>Ben's notes on {E(name)} <small class="phl">placeholder</small></b>Which neighborhoods Ben's buyers ask about most, what is being built, and what to know about traffic and schools in {E(name)}.</div></div></div></section>''')
 
     body.append(f'''<section class="band alt"><div class="wrap"><h2>Compare other towns</h2>
@@ -495,6 +496,48 @@ def assume_box(t, price, rate):
 <p><a class="btn line" href="../hill-afb.html#assume">How it works, with a calculator</a></p>
 <p class="note">Rates: Freddie Mac weekly averages via <a href="https://fred.stlouisfed.org/series/MORTGAGE30US">FRED</a>; the {ASSUME_YEAR} figure is that year's average. A real assumable loan has its own rate, balance and years left.</p>
 </div></section>'''
+
+
+# Each district's own way to find the school assigned to an address.
+# Checked Dec 18, 2026: Weber and Ogden publish address lookups; Davis and
+# Morgan publish no boundary map or lookup, so their pages point to the district.
+SCHOOL_FINDERS = {
+    "Weber School District": dict(
+        how="Weber School District posts its 2026-27 boundary maps. Open a map and use the magnifying glass in its lower right corner to search your address.",
+        links=[("Elementary boundaries", "https://weberschools.maps.arcgis.com/apps/mapviewer/index.html?webmap=2a1aba8d24be4093857a7263c7a4edb2"),
+               ("Junior high boundaries", "https://weberschools.maps.arcgis.com/apps/mapviewer/index.html?webmap=93379e48fa0b46a4bd7ed97adde128f3"),
+               ("High school boundaries", "https://weberschools.maps.arcgis.com/apps/mapviewer/index.html?webmap=896a6df30c3f4e9593566f18638484aa"),
+               ("Weber's boundary maps page", "https://www.wsd.net/o/wsd/page/boundary-maps")],
+        call=None),
+    "Ogden School District": dict(
+        how="Ogden School District has a Find My School tool: type an address and it shows the assigned schools.",
+        links=[("Find My School", "https://findmyschool.ogdencity.com/"),
+               ("District boundary map and feeder pattern", "https://www.ogdensd.org/o/ocsd/page/schools")],
+        call=None),
+    "Davis School District": dict(
+        how="Davis School District doesn't post a boundary map or an address lookup. It does post which elementary schools feed each junior high and high school (the School Feeder Patterns button), and the district office can tell you the schools for a given address.",
+        links=[("Davis feeder patterns and boundary permits", "https://www.davis.k12.ut.us/o/dsd/page/boundary-permits")],
+        call=("Davis School District", "801-402-5261")),
+    "Morgan School District": dict(
+        how="Morgan School District doesn't post a boundary map. Mountain Green has its own elementary and middle school, and Morgan High School is the district's one high school. The district office can confirm the schools for a given address.",
+        links=[("Mountain Green Elementary", "https://mges.morgansd.org/"),
+               ("Mountain Green Middle", "https://mgms.morgansd.org/"),
+               ("Morgan High", "https://mhs.morgansd.org/")],
+        call=("Morgan School District", "801-829-3411")),
+}
+
+
+def school_finder(t):
+    f = SCHOOL_FINDERS.get(t["district"])
+    if not f:
+        return ""
+    links = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(n)}</a></li>' for n, u in f["links"])
+    call = ""
+    if f["call"]:
+        who, num = f["call"]
+        call = f'<p class="note">{E(who)}: <a href="tel:{num}">{num}</a></p>'
+    return (f'<div class="schoolfind"><h3>Find the schools for an address</h3><p>{E(f["how"])}</p>'
+            f'<ul>{links}</ul>{call}<p class="note">Boundaries can change from year to year, so check before you buy.</p></div>')
 
 
 # ---------------------------------------------------------------- town index
