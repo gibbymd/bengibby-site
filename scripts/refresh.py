@@ -139,9 +139,12 @@ def fetch_census():
         if key:
             url += "&key=" + urllib.parse.quote(key)
         try:
-            rows = json.loads(get(url))
+            raw = get(url)
+            rows = json.loads(raw)
         except Exception as e:
-            last_err = e
+            last_err = f"{year}: {e}; {raw[:120] if 'raw' in locals() else ''}"
+            raw = b""
+            print(f"census {year} not available: {last_err}", file=sys.stderr)
             continue
         head = rows[0]
         out = {}
@@ -196,7 +199,7 @@ def fetch_drive():
 
 def discover_gates():
     """Print OpenStreetMap features named like a gate around Hill AFB (run once to set data/gates.json)."""
-    q = '[out:json][timeout:60];(node["name"~"gate",i](41.07,-112.06,41.20,-111.90);way["name"~"gate",i](41.07,-112.06,41.20,-111.90););out center tags;'
+    q = os.environ.get("OVERPASS_QUERY") or '[out:json][timeout:60];(node["name"~"gate",i](41.07,-112.06,41.20,-111.90);way["name"~"gate",i](41.07,-112.06,41.20,-111.90););out center tags;'
     res = json.loads(get("https://overpass-api.de/api/interpreter?data=" + urllib.parse.quote(q)))
     for e in res.get("elements", []):
         c = e.get("center", e)

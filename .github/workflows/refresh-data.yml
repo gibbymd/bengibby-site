@@ -11,6 +11,10 @@ on:
         description: "Also print Hill AFB gate locations from OpenStreetMap"
         type: boolean
         default: false
+      overpass_query:
+        description: "Optional OpenStreetMap query for the gate lookup"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -31,6 +35,8 @@ jobs:
           python-version: "3.12"
       - name: Find gate locations
         if: ${{ inputs.discover_gates }}
+        env:
+          OVERPASS_QUERY: ${{ inputs.overpass_query }}
         run: python scripts/refresh.py --discover-gates || true
       - name: Pull public data
         env:
