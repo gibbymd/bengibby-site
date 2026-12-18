@@ -36,6 +36,8 @@ def asset_ver(name):
 
 CSS_V = asset_ver("site.css")
 HILL_V = asset_ver("hill.js")
+PAY_V = asset_ver("pay.js")
+IDX = "https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/"
 
 def money(v, short=False):
     if v is None:
@@ -313,7 +315,7 @@ def town_page(t, others):
 <div class="crumbs"><a href="../index.html">Home</a> / <a href="index.html">Towns</a> / {E(name)}</div>
 <h1>Living in {E(name)}, Utah</h1>
 <p>{E(" ".join(lead)) if lead else E(name + ", " + t["county"] + ". Market figures are on their way.")}</p>
-<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="https://benjamin-gibby.equity.us">See homes for sale</a><a class="btn line" href="../index.html#contact">Ask Ben about {E(name)}</a></p>
+<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="{IDX}{name.replace(' ', '+')}">See {E(name)} homes for sale</a><a class="btn line" href="../index.html#contact">Ask Ben about {E(name)}</a></p>
 </div>{credit}</section>''')
 
     # where it is (beside the numbers, right under the photo) and getting around
@@ -351,6 +353,8 @@ def town_page(t, others):
                     f'</div><p class="note" style="margin-top:14px">Monthly costs use the typical home value, the Census property tax rate for {E(name)} ({tax:.2f}% of value a year) and an assumed {money(INSURANCE_MO)} a month for insurance. They are estimates to compare towns, not a loan quote.</p></div><div>' + where + '</div></div></section>')
     else:
         body.append(f'<section class="band"><div class="wrap narrow">{where}</div></section>')
+    if price and rate:
+        body.append(pay_section(t, price, rate, tax))
     if z:
         body.append(f'<section class="band alt"><div class="wrap"><h2>Home values over 10 years</h2><p class="note">Typical value of a mid-priced home in {E(name)}, each month.</p>{chart(z["series"], "Typical home value in " + name + " over 10 years")}</div></section>')
 
@@ -409,6 +413,53 @@ def town_page(t, others):
     return page(f"Living in {name}, Utah: home prices, taxes and commutes | Ben Gibby", desc, "\n".join(body), "../")
 
 
+def pay_section(t, price, rate, tax):
+    name = t["name"]
+    r15 = D.get("rates", {}).get("rate15", {}).get("value") or rate
+    rdate = D["rates"]["rate30"]["date"]
+    payload = dict(town=name, price=round(price), rate30=rate, rate15=r15, rate_date=day_name(rdate),
+                   tax=round(tax, 2), insurance=INSURANCE_MO, va_fee=VA_FEE, search=IDX + name.replace(" ", "+"))
+    return f'''<section class="band" id="payment"><div class="wrap">
+<h2>Estimate your payment in {E(name)}</h2>
+<p class="note">Starts with the typical {E(name)} home and this week's average rate. Change anything, or work backward from the payment you want.</p>
+<div class="calc">
+<form id="payform" onsubmit="return false">
+  <div class="row2 seg" role="radiogroup" aria-label="What do you know">
+    <label class="chk"><input type="radio" name="p_mode" id="p_mode_price" checked> I know the price</label>
+    <label class="chk"><input type="radio" name="p_mode" id="p_mode_budget"> I know my monthly budget</label>
+  </div>
+  <label id="p_pricewrap">Home price<input id="p_price" type="number" inputmode="numeric" min="0" step="5000"></label>
+  <label id="p_budgetwrap" hidden>Monthly payment you want, all in<input id="p_budget" type="number" inputmode="numeric" min="0" step="50" value="2500"></label>
+  <div class="row2">
+    <label>Loan type<select id="p_type"><option value="conv">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select></label>
+    <label>Down payment (%)<input id="p_down" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10"></label>
+  </div>
+  <div class="row2">
+    <label>Loan length<select id="p_term"><option value="30">30 years</option><option value="15">15 years</option></select></label>
+    <label>Interest rate (%)<input id="p_rate" type="number" inputmode="decimal" min="1" max="15" step="0.05"></label>
+  </div>
+  <div class="row2">
+    <label>Property tax (% a year)<input id="p_tax" type="number" inputmode="decimal" min="0" max="3" step="0.05"></label>
+    <label>Insurance a month<input id="p_ins" type="number" inputmode="numeric" min="0" step="10"></label>
+  </div>
+  <label>HOA a month<input id="p_hoa" type="number" inputmode="numeric" min="0" step="10" value="0"></label>
+  <label class="chk" id="p_exemptwrap" hidden><input type="checkbox" id="p_exempt"> I'm exempt from the VA funding fee (for example, I get VA disability pay)</label>
+  <p class="note" id="p_ratenote"></p>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="p_head"></div>
+  <div class="big" id="p_big">…</div>
+  <div class="kv tight" id="p_rows"></div>
+  <p class="note" id="p_detail"></p>
+  <div class="golist" hidden><a class="btn tan" id="p_list" href="{IDX}">See homes</a><p class="note" id="p_listnote"></p></div>
+</div>
+</div>
+<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at the Census rate for {E(name)} ({tax:.2f}% of value a year); insurance starts at {money(INSURANCE_MO)} a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
+</div></section>
+<script>window.PAY={json.dumps(payload, separators=(",", ":"))};</script>
+<script src="../assets/pay.js?v={PAY_V}" defer></script>'''
+
+
 # ---------------------------------------------------------------- town index
 def town_index():
     rows = ""
@@ -464,7 +515,7 @@ def hill_page():
     rate = D.get("rates", {}).get("rate30", {})
     payload = dict(towns=[{k: v for k, v in x.items() if k != "drive"} for x in towns], bah=BAH,
                    rate=rate.get("value"), rate_date=rate.get("date"), va_fee=VA_FEE,
-                   insurance=INSURANCE_MO)
+                   insurance=INSURANCE_MO, idx=IDX)
     commute_rows = ""
     for x in sorted(towns, key=lambda x: (x["gate_min"] is None, x["gate_min"] or 0)):
         d = x["drive"]
@@ -515,6 +566,7 @@ def hill_page():
   <h3 style="margin-top:20px">How the towns compare</h3>
   <p class="note">Typical home value from Zillow, and what more a month it would take beyond your budget.</p>
   <ul class="fit" id="fit"></ul>
+  <p class="note" id="homesnote" style="margin-top:12px"></p>
 </div>
 </div>
 <p class="note" style="margin-top:16px">This is an estimate to help you plan, not a loan approval. A lender sets your real rate and limit. It assumes a 30-year VA loan with the funding fee added to the loan ({VA_FEE}% for first use with under 5% down, per <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>).</p>

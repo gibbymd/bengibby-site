@@ -39,6 +39,7 @@
     var k = r > 0 ? r / (1 - Math.pow(1 + r, -360)) : 1 / 360;
     $('bahline').textContent = yr + ' BAH for ' + g + (deps ? ' with' : ' without') + ' dependents: ' + fmt(bah) + ' a month' + (budget > bah ? ', plus ' + fmt(budget - bah) + ' of your own' : '') + '. That covers a home of about';
     $('maxprice').textContent = fmt(price);
+    $('homesnote').textContent = 'Each "homes" link opens Ben\'s home search for that town, with every home listed on Utah\'s MLS. Set the price "To" box at the top to ' + fmt(Math.floor(price / 1000) * 1000) + ' to see the homes your allowance covers.';
     $('breakdown').textContent = 'Loan ' + fmt(loan) + (feePct ? ' including a ' + feePct + '% funding fee' : '') + '. Monthly: ' + fmt(loan * k) + ' principal and interest, ' + fmt(price * tax) + ' tax, ' + fmt(fixed) + ' insurance and HOA.';
     function costAt(v) {
       var fp = tier(v);
@@ -50,7 +51,7 @@
       var more = costAt(t.value) - budget;
       var gap = ok ? 'within budget' : 'about ' + fmt(Math.ceil(more / 10) * 10) + ' a month more';
       var drive = t.gate_min != null ? ', ' + t.gate_min + ' min to ' + t.gate : '';
-      return '<li class="' + (ok ? 'yes' : '') + '"><span><a href="towns/' + t.slug + '.html">' + t.name + '</a> <span class="note">' + fmt(t.value) + drive + '</span></span><span>' + gap + '</span></li>';
+      return '<li class="' + (ok ? 'yes' : '') + '"><span><a href="towns/' + t.slug + '.html">' + t.name + '</a> <span class="note">' + fmt(t.value) + drive + '</span></span><span>' + gap + ' <a class="homes" href="' + H.idx + t.name.replace(/ /g, '+') + '">homes</a></span></li>';
     }).join('') : '<li>Town values are loading with the next data refresh.</li>';
   }
   ['grade', 'year', 'deps', 'extra', 'down', 'rate', 'tax', 'ins', 'hoa', 'exempt'].forEach(function (id) {
