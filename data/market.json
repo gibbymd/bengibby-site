@@ -1,6 +1,11 @@
 {
  "drive": {
   "clearfield": {
+   "north_gate": {
+    "miles": 6.6,
+    "minutes": 15,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 9.2,
     "minutes": 14,
@@ -15,9 +20,19 @@
     "miles": 3.3,
     "minutes": 6,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 1.3,
+    "minutes": 3,
+    "name": "Hill AFB West Gate"
    }
   },
   "clinton": {
+   "north_gate": {
+    "miles": 5.8,
+    "minutes": 14,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 8.6,
     "minutes": 15,
@@ -32,9 +47,19 @@
     "miles": 6.2,
     "minutes": 10,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 2.9,
+    "minutes": 5,
+    "name": "Hill AFB West Gate"
    }
   },
   "farmington": {
+   "north_gate": {
+    "miles": 18.6,
+    "minutes": 28,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 21.2,
     "minutes": 27,
@@ -49,9 +74,19 @@
     "miles": 11.2,
     "minutes": 16,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 13.3,
+    "minutes": 17,
+    "name": "Hill AFB West Gate"
    }
   },
   "kaysville": {
+   "north_gate": {
+    "miles": 13.4,
+    "minutes": 21,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 16.0,
     "minutes": 21,
@@ -66,9 +101,19 @@
     "miles": 6.0,
     "minutes": 10,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 8.1,
+    "minutes": 10,
+    "name": "Hill AFB West Gate"
    }
   },
   "layton": {
+   "north_gate": {
+    "miles": 11.2,
+    "minutes": 20,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 13.9,
     "minutes": 19,
@@ -83,9 +128,19 @@
     "miles": 3.9,
     "minutes": 8,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 6.0,
+    "minutes": 9,
+    "name": "Hill AFB West Gate"
    }
   },
   "mountain-green": {
+   "north_gate": {
+    "miles": 14.8,
+    "minutes": 23,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 14.1,
     "minutes": 22,
@@ -100,9 +155,19 @@
     "miles": 12.6,
     "minutes": 18,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 17.3,
+    "minutes": 22,
+    "name": "Hill AFB West Gate"
    }
   },
   "ogden": {
+   "north_gate": {
+    "miles": 6.1,
+    "minutes": 15,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 0.0,
     "minutes": 0,
@@ -117,9 +182,19 @@
     "miles": 12.0,
     "minutes": 17,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 8.7,
+    "minutes": 13,
+    "name": "Hill AFB West Gate"
    }
   },
   "riverdale": {
+   "north_gate": {
+    "miles": 1.9,
+    "minutes": 6,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 4.7,
     "minutes": 8,
@@ -134,9 +209,19 @@
     "miles": 8.3,
     "minutes": 12,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 5.0,
+    "minutes": 7,
+    "name": "Hill AFB West Gate"
    }
   },
   "roy": {
+   "north_gate": {
+    "miles": 3.1,
+    "minutes": 9,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 5.7,
     "minutes": 10,
@@ -151,9 +236,19 @@
     "miles": 6.4,
     "minutes": 9,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 3.2,
+    "minutes": 4,
+    "name": "Hill AFB West Gate"
    }
   },
   "south-weber": {
+   "north_gate": {
+    "miles": 6.3,
+    "minutes": 15,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 10.2,
     "minutes": 16,
@@ -168,9 +263,19 @@
     "miles": 6.4,
     "minutes": 10,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 9.7,
+    "minutes": 15,
+    "name": "Hill AFB West Gate"
    }
   },
   "syracuse": {
+   "north_gate": {
+    "miles": 10.1,
+    "minutes": 21,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 12.7,
     "minutes": 20,
@@ -185,9 +290,19 @@
     "miles": 6.1,
     "minutes": 12,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 4.8,
+    "minutes": 9,
+    "name": "Hill AFB West Gate"
    }
   },
   "west-point": {
+   "north_gate": {
+    "miles": 9.1,
+    "minutes": 19,
+    "name": "Hill AFB North Gate"
+   },
    "ogden": {
     "miles": 11.7,
     "minutes": 18,
@@ -202,6 +317,11 @@
     "miles": 6.8,
     "minutes": 12,
     "name": "Hill AFB South Gate"
+   },
+   "west_gate": {
+    "miles": 3.8,
+    "minutes": 7,
+    "name": "Hill AFB West Gate"
    }
   }
  },
@@ -1335,28 +1455,28 @@
  },
  "status": {
   "census": {
-   "error": "Census ACS not available: 2023: Expecting value: line 1 column 1 (char 0); b'<html style=\"font-size: 14px;\">\\n\\n<head>\\n    <title>Missing Key</title>\\n    <link rel=\"icon\" type=\"image/x-icon\" href=\"fa'",
+   "error": "HTTP Error 403: Forbidden",
    "ok": false,
-   "tried": "2026-12-18T03:30+00:00"
+   "tried": "2026-12-18T03:33+00:00"
   },
   "drive": {
-   "fetched": "2026-12-18T03:30+00:00",
+   "fetched": "2026-12-18T03:33+00:00",
    "ok": true
   },
   "rates": {
-   "fetched": "2026-12-18T03:30+00:00",
+   "fetched": "2026-12-18T03:33+00:00",
    "ok": true
   },
   "realtor": {
-   "fetched": "2026-12-18T03:30+00:00",
+   "fetched": "2026-12-18T03:33+00:00",
    "ok": true
   },
   "zillow": {
-   "fetched": "2026-12-18T03:30+00:00",
+   "fetched": "2026-12-18T03:33+00:00",
    "ok": true
   }
  },
- "updated": "2026-12-18T03:30+00:00",
+ "updated": "2026-12-18T03:33+00:00",
  "zillow": {
   "clearfield": {
    "latest": 406384,
