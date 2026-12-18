@@ -43,6 +43,11 @@
   }
   d.addEventListener("keydown", keys);
   g.querySelector(".lmain").addEventListener("keydown", keys);
+  g.querySelector(".ltray").addEventListener("keydown", function (e) {
+    var k = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: n - 1 }[e.key];
+    if (k === undefined) return;
+    e.preventDefault(); show(k); thumbs[i].focus();
+  });
   function swipe(el) {
     var sx = null;
     el.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
