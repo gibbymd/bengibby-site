@@ -332,7 +332,7 @@ header .menu{display:none;margin-left:auto;background:transparent;color:#fff;bor
   header.open nav a{padding:12px 0;font-size:17px;border-bottom:1px solid #22306b}
   header.open nav a:last-child{border-bottom:none}
 }
-@media(max-width:480px){header .wrap{gap:12px}header .btn.tan{padding-inline:12px;font-size:14px}}
+@media(max-width:480px){header .wrap{gap:12px}header .btn.tan{display:none}}
 
 /* Calculators page */
 .calcpick{padding-block:20px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
