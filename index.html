@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ben Gibby | Real Estate Agent, Equity Real Estate | Northern Utah</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Ben Gibby, real estate agent with Equity Real Estate (Select) in Clearfield, Utah. Buy or sell a home in northern Utah. Call or text (801) 721-5170.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--navy:#0b1747;--tan:#b39a6e;--tan2:#e9dfcc;
+--bg:light-dark(#ffffff,#0a1130);--ink:light-dark(#141a2e,#eef0f6);--soft:light-dark(#f4f1ea,#111a40);--line:light-dark(#ddd6c7,#2a3566);--muted:light-dark(#555c70,#b6bcd0);
+--ph:light-dark(#fff6df,#2b2614);--phline:light-dark(#d9b75c,#8c7433)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:600}
+h1{font-size:clamp(34px,5.2vw,54px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:20px}
+p{margin:0 0 1em}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(40px,6vw,88px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:6px;font:600 16px Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn.tan{background:var(--tan);color:#0b1747}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.line{border-color:currentColor;background:transparent}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+.note{font-size:14px;color:var(--muted)}
+.ph{background:var(--ph);border:1.5px dashed var(--phline);border-radius:6px;padding:12px 14px;font-size:15px;color:var(--ink)}
+.ph b{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:2px}
+
+.phl{display:inline-block;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:middle;line-height:1.6;white-space:nowrap}
+.revs .phl,.facts .phl{color:inherit;opacity:.75}
+blockquote{margin:0}
+.rev{background:rgba(255,255,255,.06);border:1px solid #2a3566;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.rev p{margin:0;font-size:17px}
+.rev footer{all:unset;font-size:14px;color:var(--tan2)}
+.stars{color:var(--tan);letter-spacing:2px}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand svg{width:44px;height:44px;flex:none}
+.brand b{display:block;font-size:19px;letter-spacing:.02em}
+.brand small{display:block;font-size:13px;color:var(--tan2)}
+nav{margin-left:auto;display:flex;gap:22px;font-size:15px}
+nav a{text-decoration:none;opacity:.9}nav a:hover{opacity:1;text-decoration:underline}
+header .btn{min-height:42px}
+@media(max-width:900px){nav{display:none}header .btn{margin-left:auto}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);background:var(--navy);color:#fff}
+.hero .copy{padding:clamp(32px,5vw,72px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center}
+.hero .copy p{font-size:19px;color:#dfe3f1;max-width:34em}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 18px}
+.hero .phone{font-size:16px;color:var(--tan2)}
+.hero .phone a{color:#fff;font-weight:600}
+.hero figure{margin:0;position:relative;min-height:320px}
+.hero figure img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.hero figcaption{position:absolute;left:16px;bottom:16px;background:rgba(11,23,71,.82);color:#fff;font-size:14px;padding:6px 10px;border-radius:4px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.hero figure{min-height:240px;aspect-ratio:16/9}}
+
+/* trust row */
+.facts{background:var(--soft);border-bottom:1px solid var(--line)}
+.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding-block:22px}
+.facts div{font-size:15px;color:var(--muted)}
+.facts b{display:block;color:var(--ink);font-size:17px}
+
+/* listings */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:24px}
+.card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.card img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.card .in{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .town{color:var(--muted);font-size:15px;margin:-6px 0 0}
+.card .more{margin-top:auto;font-weight:600}
+.search{background:var(--navy);color:#fff;justify-content:center}
+.search .in{justify-content:center}
+.search p{color:#dfe3f1}
+
+/* split sections */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:800px){.split{grid-template-columns:1fr}}
+.sell{background:var(--soft)}
+form{display:grid;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:clamp(18px,3vw,28px)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+label{font-size:15px;font-weight:600;display:grid;gap:6px}
+input,select,textarea{font:16px Figtree,sans-serif;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+.done{display:none;background:var(--ph);border:1.5px dashed var(--phline);border-radius:6px;padding:12px 14px;font-size:15px}
+form.sent .done{display:block}
+
+/* services */
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border-top:2px solid var(--navy);margin-top:24px}
+.svc div{padding:22px 20px 22px 0;border-bottom:1px solid var(--line)}
+.svc h3{color:var(--navy)}
+:root[data-theme=dark] .svc h3{color:var(--tan)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .svc h3{color:var(--tan)}}
+:root[data-theme=dark] .svc{border-top-color:var(--tan)}
+.svc .tag{font-size:15px;color:var(--muted);margin-bottom:10px}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center}
+.about img{border-radius:8px;aspect-ratio:3/4;object-fit:cover;width:100%}
+@media(max-width:700px){.about{grid-template-columns:1fr}.about img{max-width:280px}}
+
+/* reviews */
+.revs{background:var(--navy);color:#fff}
+.revs .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;margin-top:20px}
+.revs .ph{background:rgba(255,255,255,.06);border-color:var(--tan);color:#fff;min-height:150px}
+.revs .ph b{color:var(--tan2)}
+.revs .note{color:#c7cce0}
+
+/* contact */
+.ways{display:grid;gap:14px;margin:18px 0}
+.ways a,.ways div{display:flex;gap:12px;align-items:baseline;font-size:17px}
+.ways span{min-width:5.5em;color:var(--muted);font-size:15px}
+
+footer{background:#070f33;color:#cfd4e6;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding-block:40px}
+footer b{color:#fff}
+footer a{color:#fff}
+.legal{border-top:1px solid #1d2756;padding-block:16px;font-size:14px;color:#9aa2c0}
+
+/* phone action bar */
+.bar{display:none}
+@media(max-width:700px){
+  .bar{display:grid;grid-template-columns:1fr 1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--navy);border-top:1px solid #22306b;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .bar a{color:#fff;text-decoration:none;text-align:center;font-weight:600;font-size:15px;padding:14px 4px;min-height:48px}
+  .bar a+a{border-left:1px solid #22306b}
+  body{padding-bottom:56px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Ben Gibby, home">
+      <svg viewBox="0 0 586 586" aria-hidden="true"><rect width="586" height="586" fill="#fff"/><g stroke="#b39a6e" fill="none" stroke-linecap="square"><path d="M16 493H579M62 263V493M295 253H529V493M451 103V253M12 237L292 333M212 179L474 91" stroke-width="13"/><path d="M63 181V263M217 98V493M139 253H295" stroke-width="4"/></g><text x="298" y="574" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="82" fill="#b39a6e" letter-spacing="4">BEN GIBBY</text></svg>
+      <span><b>Ben Gibby</b><small>Equity Real Estate (Select)</small></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="#homes">Homes</a><a href="#sell">Sell</a><a href="#buy">Buy</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="btn tan" href="tel:+18017215170">Call (801) 721-5170</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="copy">
+    <h1>Buying or selling a home in northern Utah? Talk to Ben.</h1>
+    <p>Ben Gibby is a real estate agent with Equity Real Estate (Select) in Clearfield. Ask what your home is worth, tell him what you're looking for, or just call.</p>
+    <div class="acts">
+      <a class="btn tan" href="#sell">What's my home worth?</a>
+      <a class="btn line" href="https://benjamin-gibby.equity.us">Search homes for sale</a>
+    </div>
+    <div class="phone">Call or text <a href="tel:+18017215170">(801) 721-5170</a></div>
+  </div>
+  <figure>
+    <img src="img/mt-green.webp" alt="White craftsman-style single-story home with a two-car garage and mountains behind, 4976 W. Escalante, Mt. Green" width="1200" height="676">
+    <figcaption>4976 W. Escalante, Mt. Green</figcaption>
+  </figure>
+</section>
+
+<div class="facts">
+  <div class="wrap">
+    <div><b>Equity Real Estate (Select)</b>Brokerage</div>
+    <div><b>1424 S Legend Hills Dr, Suite 100</b>Clearfield, Utah 84015</div>
+    <div><b>(801) 721-5170</b>Call or text</div>
+    <div><b>Davis, Weber and Cache counties <small class="phl">placeholder</small></b>Areas served</div>
+  </div>
+</div>
+
+<section class="band" id="homes">
+  <div class="wrap">
+    <h2>Ben's homes</h2>
+    <p class="note">Full details are on each MLS listing.</p>
+    <div class="cards" id="list"></div>
+  </div>
+</section>
+
+<section class="band sell" id="sell">
+  <div class="wrap split">
+    <div>
+      <h2>What's your home worth?</h2>
+      <p>Tell Ben a little about your home and he'll get back to you with a price range based on recent sales nearby. There's no cost and no obligation to list.</p>
+      <p>Ben starts with a pricing plan built from recent sales on your street, then helps you decide which repairs are worth doing before you list. Your home gets professional photos and goes out on the MLS and every major home search site. When offers come in, Ben walks you through each one and stays with you through inspection, appraisal and closing. <small class="phl">placeholder</small></p>
+    </div>
+    <form id="valForm" novalidate>
+      <label>Home address<input id="v-addr" name="address" autocomplete="street-address" required></label>
+      <div class="row2">
+        <label>Beds<select id="v-beds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option></select></label>
+        <label>Baths<select id="v-baths"><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></label>
+      </div>
+      <label>When are you thinking of selling?<select id="v-when"><option>Within 3 months</option><option>3 to 6 months</option><option>6 to 12 months</option><option>Just curious</option></select></label>
+      <div class="row2">
+        <label>Name<input id="v-name" autocomplete="name"></label>
+        <label>Phone or email<input id="v-contact" autocomplete="email"></label>
+      </div>
+      <button class="btn navy" type="submit">Send to Ben</button>
+      <div class="done" role="status" tabindex="-1">This form isn't connected yet, so nothing was sent. Please call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="buy">
+  <div class="wrap split">
+    <div>
+      <h2>Tell Ben what you're looking for</h2>
+      <p>Share the towns, price and size you want. Ben will reach out with homes that fit, including ones that just came on the market.</p>
+      <p><a class="btn line" href="https://benjamin-gibby.equity.us">Search all homes now</a></p>
+      <p class="note">Search runs on Ben's Equity Real Estate site, where you can save searches and get new-listing alerts.</p>
+    </div>
+    <form id="buyForm" novalidate>
+      <label>Towns or areas<input id="b-towns" placeholder="Clearfield, Layton, Kaysville"></label>
+      <div class="row2">
+        <label>Price up to<select id="b-price"><option>$350,000</option><option>$450,000</option><option selected>$550,000</option><option>$700,000</option><option>$900,000+</option></select></label>
+        <label>Bedrooms<select id="b-beds"><option>2+</option><option selected>3+</option><option>4+</option><option>5+</option></select></label>
+      </div>
+      <label>Timeline<select id="b-when"><option>Ready now</option><option>Within 3 months</option><option>3 to 6 months</option><option>Just starting to look</option></select></label>
+      <div class="row2">
+        <label>Name<input id="b-name" autocomplete="name"></label>
+        <label>Phone or email<input id="b-contact" autocomplete="email"></label>
+      </div>
+      <button class="btn navy" type="submit">Send to Ben</button>
+      <div class="done" role="status" tabindex="-1">This form isn't connected yet, so nothing was sent. Please call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+    </form>
+  </div>
+</section>
+
+<section class="band sell" id="services">
+  <div class="wrap">
+    <h2>How Ben can help</h2>
+    <div class="svc" id="svc"></div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap about">
+    <img src="img/ben.webp" alt="Ben Gibby, smiling, in a light blue shirt and navy tie in his office" width="600" height="798" loading="lazy">
+    <div>
+      <h2>Meet Ben</h2>
+      <p>Ben Gibby works with buyers and sellers from the Equity Real Estate (Select) office in Clearfield.</p>
+      <p>Ben grew up in northern Utah and knows the neighborhoods from Clearfield and Layton up to Mt. Green and Cache Valley. He helps first-time buyers, growing families and longtime owners ready to downsize. Clients say he answers quickly, explains every step in plain language and never pushes. When he isn't showing homes, you'll find him outdoors with his family. <small class="phl">placeholder</small></p>
+      <p style="margin-top:18px"><a class="btn navy" href="#contact">Get in touch</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band revs" id="reviews">
+  <div class="wrap">
+    <h2>What clients say</h2>
+    <p class="note">Sample reviews shown until real client reviews are added.</p>
+    <div class="grid">
+      <blockquote class="rev"><span class="stars" aria-label="5 out of 5">★★★★★</span><p>“We were nervous about selling and buying at the same time. Ben lined up both closings so we never had to move twice.”</p><footer>Sold and bought in Layton <small class="phl">placeholder</small></footer></blockquote>
+      <blockquote class="rev"><span class="stars" aria-label="5 out of 5">★★★★★</span><p>“Ben found us a home in Mt. Green before it hit the big sites and helped us write an offer that stood out.”</p><footer>First-time buyers, Mt. Green <small class="phl">placeholder</small></footer></blockquote>
+      <blockquote class="rev"><span class="stars" aria-label="5 out of 5">★★★★★</span><p>“He priced our home right the first time. We had two offers in the first weekend and closed on schedule.”</p><footer>Sold in Clearfield <small class="phl">placeholder</small></footer></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap split">
+    <div>
+      <h2>Talk to Ben</h2>
+      <div class="ways">
+        <a href="tel:+18017215170"><span>Call</span>(801) 721-5170</a>
+        <a href="sms:+18017215170"><span>Text</span>(801) 721-5170</a>
+        <div><span>Office</span>1424 S Legend Hills Dr, Suite 100, Clearfield, UT 84015</div>
+        <div><span>Email</span>ben@bengibby.com <small class="phl">placeholder</small></div>
+      </div>
+      <p><a class="btn navy" href="#contact">Book a free 20-minute call</a> <small class="phl">placeholder</small></p>
+    </div>
+    <form id="msgForm" novalidate>
+      <div class="row2">
+        <label>Name<input id="m-name" autocomplete="name"></label>
+        <label>Phone or email<input id="m-contact" autocomplete="email"></label>
+      </div>
+      <label>I'm interested in<select id="m-topic"><option>Selling a home</option><option>Buying a home</option><option>Renting</option><option>A consultation</option><option>Something else</option></select></label>
+      <label>Message<textarea id="m-msg"></textarea></label>
+      <button class="btn navy" type="submit">Send to Ben</button>
+      <div class="done" role="status" tabindex="-1">This form isn't connected yet, so nothing was sent. Please call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Ben Gibby</b><br>Real estate agent<br>Equity Real Estate (Select)</div>
+    <div>1424 S Legend Hills Dr, Suite 100<br>Clearfield, Utah 84015<br>(801) 721-5170</div>
+    <div><a href="https://benjamin-gibby.equity.us">Search homes</a><br><a href="#sell">Home value</a><br><a href="#top">Privacy policy</a> <small class="phl">placeholder</small></div>
+  </div>
+  <div class="wrap legal">© 2026 Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity.</div>
+</footer>
+
+<div class="bar" aria-label="Quick contact">
+  <a href="tel:+18017215170">Call</a><a href="sms:+18017215170">Text</a><a href="#sell">Home value</a>
+</div>
+
+<script>
+{
+const homes=[
+ {img:"img/mt-green.webp",addr:"4976 W. Escalante",town:"Mt. Green",alt:"White single-story craftsman home with a two-car garage",specs:"Active · $689,000 · 4 beds · 3 baths · 2,850 sq ft",url:"https://www.utahrealestate.com/2178445"},
+ {img:"img/clarkston.webp",addr:"9 South 200 East",town:"Clarkston",alt:"Red brick bungalow on a wide green lawn with mature trees",specs:"Active · $349,900 · 3 beds · 2 baths · 1,620 sq ft",url:"https://www.utahrealestate.com/9-S-200-E-Clarkston-UT-84305/2162173"}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("list").innerHTML=homes.map(h=>`<article class="card"><img src="${h.img}" alt="${esc(h.alt)}" loading="lazy"><div class="in"><h3>${esc(h.addr)}</h3><p class="town">${esc(h.town)}, Utah</p><p class="specs">${esc(h.specs)} <small class="phl">placeholder</small></p><a class="more" href="${h.url}">See the listing on UtahRealEstate.com</a></div></article>`).join("")+
+`<article class="card search"><div class="in"><h3>Every home for sale</h3><p>Search the whole market, save searches and get alerts when new homes list.</p><a class="btn tan" href="https://benjamin-gibby.equity.us">Search homes</a></div></article>`;
+
+const svc=[["Buying","Our Expertise","Ben sets up a search for the homes you want, tours them with you and negotiates the price and terms."],["Selling","Maximize Your Value","A pricing plan from recent nearby sales, pro photos and wide online exposure, with Ben handling the offers."],["Rental","Find Your Space","Help finding a rental that fits your budget and timing, and advice for owners ready to rent out a home."],["Consultation","Tailored Guidance","A no-pressure sit-down to talk through timing, budget and whether to buy, sell or wait."]];
+document.getElementById("svc").innerHTML=svc.map(([t,g,d])=>`<div><h3>${t}</h3><p class="tag">${g}</p><p>${d} <small class="phl">placeholder</small></p></div>`).join("");
+
+for(const id of ["valForm","buyForm","msgForm"]){
+  const f=document.getElementById(id);
+  f.addEventListener("submit",e=>{e.preventDefault();f.classList.add("sent");f.querySelector(".done").focus?.()});
+}
+}
+</script>
+</body>
+</html>
