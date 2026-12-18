@@ -48,7 +48,8 @@ header .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
 nav{margin-left:auto;display:flex;gap:22px;font-size:15px}
 nav a{text-decoration:none;opacity:.9}nav a:hover{opacity:1;text-decoration:underline}
 header .btn{min-height:42px}
-@media(max-width:900px){nav{display:none}header .btn{margin-left:auto}}
+nav a,header .btn{white-space:nowrap}
+@media(max-width:1140px){nav{display:none}header .btn{margin-left:auto}}
 
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);background:var(--navy);color:#fff}
@@ -323,9 +324,9 @@ fieldset.opts legend{font-size:15px;font-weight:600;padding:0;margin-bottom:2px}
 fieldset.opts label{display:flex;align-items:center;gap:8px;font-weight:500;min-height:44px;cursor:pointer}
 fieldset.opts input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--focus)}
 
-/* phone-width menu */
+/* narrow-screen menu (the full link row needs about 1,140px on the home page) */
 header .menu{display:none;margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:6px;font:inherit;font-weight:600;font-size:15px;min-height:42px;padding:0 14px;cursor:pointer}
-@media(max-width:900px){
+@media(max-width:1140px){
   header .menu{display:inline-flex;align-items:center}
   header .menu+nav+.btn{margin-left:0}
   header.open nav{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:100%;background:var(--navy);border-top:1px solid #22306b;padding:6px max(5vw,16px) 14px;box-shadow:0 8px 16px rgba(0,0,0,.25)}
