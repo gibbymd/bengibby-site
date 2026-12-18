@@ -36,13 +36,14 @@
   "card": "assets/towns/syracuse-card.jpg"
  },
  "clearfield": {
-  "file": "File:FrontRunner at Clearfield Station 1.JPG",
-  "artist": "An Errant Knight",
-  "license": "CC BY-SA 4.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:FrontRunner_at_Clearfield_Station_1.JPG",
+  "file": "File:Clearfield Utah City Center.jpg",
+  "artist": "Ntsimp",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Clearfield_Utah_City_Center.jpg",
   "hero": "assets/towns/clearfield.jpg",
-  "card": "assets/towns/clearfield-card.jpg"
+  "card": "assets/towns/clearfield-card.jpg",
+  "caption": "Clearfield City Hall and Justice Center, with the Wasatch behind"
  },
  "clinton": {
   "file": "File:Ben Lomand Mountain (Utah) - panoramio.jpg",
