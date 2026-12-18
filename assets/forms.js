@@ -25,7 +25,7 @@
 /* Sends the contact forms (the ones marked data-send) to Ben's inbox through a Google Apps Script web app.
    The receiving address lives in that script, not in this public code. */
 (function () {
-  var ENDPOINT = "https://script.google.com/macros/s/AKfycbyhJywFZZhhMx_nOKQHdr-YEaG94fRQTGgMX311l8oYhUZzBxhU3RH-mCcFwdkLe3-CPA/exec";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbxxyMMq_-3kgQrA5JUSXgaOWAbJ1oup-jwq2aRTH_bpK1_97s22AIdSSgbEzvO_SaC0PQ/exec";
   var started = Date.now();
   document.addEventListener("submit", function (ev) {
     var f = ev.target;
