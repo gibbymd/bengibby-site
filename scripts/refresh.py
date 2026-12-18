@@ -70,6 +70,7 @@ def fetch_rates():
 
 # ---------------------------------------------------------------- Zillow ZHVI
 ZHVI = "https://files.zillowstatic.com/research/public_csvs/zhvi/City_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
+ZHVI_ZIP = "https://files.zillowstatic.com/research/public_csvs/zhvi/Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
 
 
 def fetch_zillow():
@@ -90,6 +91,19 @@ def fetch_zillow():
         if not series:
             continue
         out[want[key]] = dict(series=series[-121:], latest=series[-1][1], month=series[-1][0])
+    missing = [t for t in TOWNS if t["slug"] not in out]
+    if missing:
+        zips = {t["zips"][0]: t["slug"] for t in missing}
+        rd = csv.reader(io.StringIO(get(ZHVI_ZIP, timeout=300).decode("utf-8", "replace")))
+        head = next(rd)
+        idx = {h: i for i, h in enumerate(head)}
+        dates = [h for h in head if len(h) == 10 and h[4] == "-"]
+        for row in rd:
+            z = row[idx["RegionName"]].zfill(5)
+            if row[idx["State"]] == "UT" and z in zips:
+                series = [[d[:7], round(num(row[idx[d]]))] for d in dates if num(row[idx[d]]) is not None]
+                if series:
+                    out[zips[z]] = dict(series=series[-121:], latest=series[-1][1], month=series[-1][0], zip=z)
     if not out:
         raise RuntimeError("no Utah towns matched in ZHVI file")
     return out
@@ -200,13 +214,51 @@ def fetch_census_reporter():
     return {geo[g]: census_derive(v, year, years, "censusreporter.org") for g, v in vals.items() if v}
 
 
+def fetch_census_files():
+    """ACS 5-year table-based summary files from www2.census.gov (no key)."""
+    names = {t["census"].lower(): t["slug"] for t in TOWNS}
+    last_err = None
+    for year in range(NOW.year - 1, NOW.year - 4, -1):
+        base = f"https://www2.census.gov/programs-surveys/acs/summary_file/{year}/table-based-SF"
+        try:
+            geos = get(f"{base}/documentation/Geos{year}5YR.txt", timeout=300).decode("latin-1")
+        except Exception as e:
+            last_err = f"{year} geos: {e}"
+            print(f"census files {last_err}", file=sys.stderr)
+            continue
+        rd = csv.reader(io.StringIO(geos), delimiter="|")
+        head = next(rd)
+        gi, ni = head.index("GEO_ID"), head.index("NAME")
+        geo = {r[gi]: names[r[ni].lower()] for r in rd if len(r) > ni and r[gi].startswith("160") and r[ni].lower() in names}
+        if not geo:
+            last_err = f"{year}: no places matched"
+            continue
+        vals = {g: {} for g in geo}
+        for tid in sorted({k.split("_")[0] for k in ACS_VARS}):
+            text = get(f"{base}/data/5YRData/acsdt5y{year}-{tid.lower()}.dat", timeout=300).decode("latin-1")
+            rd = csv.reader(io.StringIO(text), delimiter="|")
+            th = next(rd)
+            cols = {var: th.index(f"{tid}_E{var.split('_')[1][:3]}") for var in ACS_VARS if var.startswith(tid + "_")
+                    and f"{tid}_E{var.split('_')[1][:3]}" in th}
+            for r in rd:
+                if r and r[0] in geo:
+                    for var, ci in cols.items():
+                        vals[r[0]][ACS_VARS[var]] = num(r[ci])
+        return {geo[g]: census_derive(v, year, f"{year-4}-{year}", "www2.census.gov") for g, v in vals.items()}
+    raise RuntimeError(f"Census summary files: {last_err}")
+
+
 def fetch_census():
     key = os.environ.get("CENSUS_API_KEY")
     if key:
         try:
             return fetch_census_api(key)
         except Exception as e:
-            print(f"census.gov failed, trying Census Reporter: {e}", file=sys.stderr)
+            print(f"census.gov API failed, trying summary files: {e}", file=sys.stderr)
+    try:
+        return fetch_census_files()
+    except Exception as e:
+        print(f"census summary files failed, trying Census Reporter: {e}", file=sys.stderr)
     return fetch_census_reporter()
 
 

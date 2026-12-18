@@ -199,7 +199,7 @@ def town_page(t, others):
     if z:
         lead.append(f"The typical home in {name} is worth about {money(z['latest'])}"
                     + (f", {'up' if S['value_yr'] >= 0 else 'down'} {abs(S['value_yr']):.1f}% from a year earlier" if S['value_yr'] is not None else "")
-                    + f" (Zillow, {month_name(z['month'])}).")
+                    + f" (Zillow, {month_name(z['month'])}{', ZIP ' + z['zip'] + ', ' + ZIP_NOTES.get(z['zip'], '') if z.get('zip') else ''}).")
     if S["dom"]:
         lead.append(f"Homes listed for sale in the area sat a median of {S['dom']} days.")
     if S["gate_min"] is not None:
@@ -214,7 +214,7 @@ def town_page(t, others):
     # key numbers
     cards = []
     if z:
-        cards.append(("Typical home value", money(z["latest"]), delta(S["value_yr"]), f"Zillow, {month_name(z['month'])}"))
+        cards.append(("Typical home value", money(z["latest"]), delta(S["value_yr"]), f"Zillow, {month_name(z['month'])}" + (f", ZIP {z['zip']}" if z.get("zip") else "")))
         if len(z["series"]) > 61:
             p5 = pct_change(z["series"][-1][1], z["series"][-61][1])
             cards.append(("Change over 5 years", f"{p5:+.0f}%", "", "Zillow Home Value Index"))
