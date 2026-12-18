@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the town pages and the Hill AFB hub from data/market.json and data/bah.json."""
-import datetime as dt, html, json, os, sys
+import datetime as dt, html, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from towns import TOWNS, ZIP_NOTES  # noqa: E402
@@ -316,6 +316,19 @@ def town_page(t, others):
 <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="https://benjamin-gibby.equity.us">See homes for sale</a><a class="btn line" href="../index.html#contact">Ask Ben about {E(name)}</a></p>
 </div>{credit}</section>''')
 
+    # where it is (beside the numbers, right under the photo) and getting around
+    dr = S["drive"]
+    trips = [(v["name"], v["minutes"], v["miles"]) for k, v in dr.items() if not (s == "ogden" and k == "ogden")]
+    order = {"Hill AFB South Gate": 0, "Hill AFB West Gate": 1, "Hill AFB North Gate": 2}
+    trips.sort(key=lambda x: (order.get(x[0], 9), x[1]))
+    around = ""
+    if trips:
+        around = ('<h2>Getting around</h2><p class="note">Driving time without traffic, from the center of town.</p><div class="kv">' +
+                  "".join(f"<div><span>{E(n)}</span><b>{m} min, {mi} mi</b></div>" for n, m, mi in trips) + "</div>")
+    osm = f'https://www.openstreetmap.org/?mlat={t["lat"]}&amp;mlon={t["lon"]}#map=13/{t["lat"]}/{t["lon"]}'
+    where = (f'<h2>Where {E(name)} is</h2>{mini_map(t)}'
+             f'<p class="note">The other dots are the other towns on this site; tap one to open it. <a href="{osm}">Open {E(name)} in OpenStreetMap</a> for a street map.</p>')
+
     # key numbers
     cards = []
     if z:
@@ -333,9 +346,11 @@ def town_page(t, others):
         cards.append(("Monthly cost, 20% down", money(payment(price, rate, tax, 20)), f"at {rate:.2f}% for 30 years", "Includes tax and insurance"))
         cards.append(("Monthly cost, VA loan, $0 down", money(payment(price, rate, tax, 0, VA_FEE)), f"funding fee of {VA_FEE}% added to the loan", "Includes tax and insurance"))
     if cards:
-        body.append('<section class="band"><div class="wrap"><h2>The numbers right now</h2><div class="stats">' +
+        body.append('<section class="band"><div class="wrap split where"><div><h2>The numbers right now</h2><div class="stats">' +
                     "".join(f'<div class="stat"><div class="l">{E(a)}</div><div class="k">{E(b)}</div><div class="d">{d}</div><div class="d">{E(e)}</div></div>' for a, b, d, e in cards) +
-                    f'</div><p class="note" style="margin-top:14px">Monthly costs use the typical home value, the Census property tax rate for {E(name)} ({tax:.2f}% of value a year) and an assumed {money(INSURANCE_MO)} a month for insurance. They are estimates to compare towns, not a loan quote.</p></div></section>')
+                    f'</div><p class="note" style="margin-top:14px">Monthly costs use the typical home value, the Census property tax rate for {E(name)} ({tax:.2f}% of value a year) and an assumed {money(INSURANCE_MO)} a month for insurance. They are estimates to compare towns, not a loan quote.</p></div><div>' + where + '</div></div></section>')
+    else:
+        body.append(f'<section class="band"><div class="wrap narrow">{where}</div></section>')
     if z:
         body.append(f'<section class="band alt"><div class="wrap"><h2>Home values over 10 years</h2><p class="note">Typical value of a mid-priced home in {E(name)}, each month.</p>{chart(z["series"], "Typical home value in " + name + " over 10 years")}</div></section>')
 
@@ -377,19 +392,7 @@ def town_page(t, others):
         body.append(f'<section class="band alt"><div class="wrap"><h2>Who lives in {E(name)}</h2><p class="note">U.S. Census Bureau, American Community Survey, {c["period"]} average.</p><div class="kv">' +
                     "".join(f"<div><span>{E(a)}</span><b>{E(b)}</b></div>" for a, b in kv) + "</div></div></section>")
 
-    # getting around and schools
-    dr = S["drive"]
-    trips = [(v["name"], v["minutes"], v["miles"]) for k, v in dr.items() if not (s == "ogden" and k == "ogden")]
-    order = {"Hill AFB South Gate": 0, "Hill AFB West Gate": 1, "Hill AFB North Gate": 2}
-    trips.sort(key=lambda x: (order.get(x[0], 9), x[1]))
-    around = ""
-    if trips:
-        around = ('<h3>Getting around</h3><p class="note">Driving time without traffic, from the center of town.</p><div class="kv">' +
-                  "".join(f"<div><span>{E(n)}</span><b>{m} min, {mi} mi</b></div>" for n, m, mi in trips) + "</div>")
-    osm = f'https://www.openstreetmap.org/?mlat={t["lat"]}&amp;mlon={t["lon"]}#map=13/{t["lat"]}/{t["lon"]}'
-    where = (f'<h2>Where {E(name)} is</h2>{mini_map(t)}'
-             f'<p class="note">The other dots are the other towns on this site; tap one to open it. <a href="{osm}">Open {E(name)} in OpenStreetMap</a> for a street map.</p>')
-    body.append(f'''<section class="band"><div class="wrap split"><div>{where}{around}</div>
+    body.append(f'''<section class="band"><div class="wrap split"><div>{around}</div>
 <div><h2>Schools</h2><p>{E(name)} is served by <b>{E(t["district"])}</b>. Each school's ratings, test results and enrollment are on the <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a>.</p>
 <div class="ph"><b>Ben's notes on {E(name)} <small class="phl">placeholder</small></b>Which neighborhoods Ben's buyers ask about most, what is being built, and what to know about traffic and schools in {E(name)}.</div></div></div></section>''')
 
@@ -397,6 +400,11 @@ def town_page(t, others):
 <div class="townlinks">{"".join(f'<a href="{o["slug"]}.html">{E(o["name"])}</a>' for o in others if o["slug"] != s)}<a href="index.html">All towns side by side</a><a href="../hill-afb.html">Moving to Hill AFB</a></div>
 <h3 style="margin-top:32px">Where these numbers come from</h3>{src_list(t)}</div></section>''')
 
+    n = 0
+    for i, part in enumerate(body):
+        if part.startswith('<section class="band'):
+            body[i] = re.sub(r'^<section class="band( alt)?', '<section class="band' + (' alt' if n % 2 else ''), part)
+            n += 1
     desc = f"{name}, Utah home values, homes for sale, days on market, property taxes, commutes to Hill AFB and schools, refreshed twice a month."
     return page(f"Living in {name}, Utah: home prices, taxes and commutes | Ben Gibby", desc, "\n".join(body), "../")
 
