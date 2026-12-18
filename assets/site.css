@@ -93,8 +93,13 @@ textarea{min-height:90px;resize:vertical}
 .req{font-weight:400;color:var(--muted);font-size:14px}
 .err{margin:0;color:var(--err);font-size:14px;font-weight:600}
 [aria-invalid=true]{border:2px solid var(--err)}
-.done{display:none;background:var(--ph);border:1.5px dashed var(--phline);border-radius:6px;padding:12px 14px;font-size:15px}
-form.sent .done{display:block}
+.done,.fail{display:none;border-radius:6px;padding:12px 14px;font-size:15px}
+.done{background:light-dark(#e7f4ea,#15301d);border:1.5px solid light-dark(#2e7d43,#6fc487)}
+.fail{background:light-dark(#fbe9e7,#3a1714);border:1.5px solid var(--err)}
+form.sent .done,form.failed .fail{display:block}
+form.sent .hp~*:not(.done){display:none}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+button[aria-busy=true]{opacity:.7;cursor:progress}
 
 /* services */
 .svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border-top:2px solid var(--navy);margin-top:24px}

@@ -112,15 +112,17 @@ def listing_page(l):
   <p>Ben can answer questions about {E(l["addr"])}, set up a time to see it if it's for sale, or send you homes like it that are on the market now.</p>
   <p>Call or text <a href="tel:+18017215170">(801) 721-5170</a></p>
 </div>
-<form id="askForm" novalidate data-check>
+<form id="askForm" novalidate data-check data-send="listing">
   <div class="row2">
-    <div class="fld"><label for="a-name">Name <span class="req">(required)</span></label><input id="a-name" autocomplete="name" required data-v="name" aria-describedby="a-name-err"><p class="err" id="a-name-err" hidden></p></div>
-    <div class="fld"><label for="a-contact">Phone or email <span class="req">(required)</span></label><input id="a-contact" autocomplete="email" required data-v="contact" aria-describedby="a-contact-err"><p class="err" id="a-contact-err" hidden></p></div>
+    <div class="fld"><label for="a-name">Name <span class="req">(required)</span></label><input id="a-name" name="name" autocomplete="name" required data-v="name" aria-describedby="a-name-err"><p class="err" id="a-name-err" hidden></p></div>
+    <div class="fld"><label for="a-contact">Phone or email <span class="req">(required)</span></label><input id="a-contact" name="contact" autocomplete="email" required data-v="contact" aria-describedby="a-contact-err"><p class="err" id="a-contact-err" hidden></p></div>
   </div>
-  <label>I'd like to<select id="a-topic">{opts}</select></label>
-  <label>Message<textarea id="a-msg">I'm interested in {E(l["addr"])}, {E(l["town"])}.</textarea></label>
+  <label>I'd like to<select id="a-topic" name="topic">{opts}</select></label>
+  <label>Message<textarea id="a-msg" name="message">I'm interested in {E(l["addr"])}, {E(l["town"])}.</textarea></label>
+  <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn navy" type="submit">Send to Ben</button>
-  <div class="done" role="status" tabindex="-1">This form isn't connected yet, so nothing was sent. Please call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+  <div class="done" role="status" tabindex="-1">Thanks! Ben has your message and will get back to you soon.</div>
+  <div class="fail" role="alert" tabindex="-1">That didn't go through. Please try again, or call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
 </form>
 </div></section>
 <script>window.LISTING={json.dumps({"photos": [[f"../img/listings/{f}", a] for f, a in l["photos"]], "title": l["addr"] + ", " + l["town"]}, separators=(",", ":"))};</script>

@@ -62,6 +62,4 @@
   var m = location.hash.match(/^#photo-(\d+)$/);
   show(m ? Math.min(Math.max(+m[1] - 1, 0), n - 1) : 0);
   if (m) g.scrollIntoView();
-  var f = document.getElementById("askForm");
-  if (f) f.addEventListener("submit", function (e) { e.preventDefault(); f.classList.add("sent"); f.querySelector(".done").focus(); });
 })();

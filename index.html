@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=db9afc63">
+<link rel="stylesheet" href="assets/site.css?v=8286b57a">
 </head>
 <body>
 <a class="skip" href="#top">Skip to main content</a>
@@ -103,19 +103,21 @@
       <p>Tell Ben a little about your home and he'll get back to you with a price range based on recent sales nearby. There's no cost and no obligation to list.</p>
       <p>Ben starts with a pricing plan built from recent sales on your street, then helps you decide which repairs are worth doing before you list. Your home gets professional photos and goes out on the MLS and every major home search site. When offers come in, Ben walks you through each one and stays with you through inspection, appraisal and closing. <small class="phl">placeholder</small></p>
     </div>
-    <form id="valForm" novalidate data-check>
+    <form id="valForm" novalidate data-check data-send="value">
       <div class="fld"><label for="v-addr">Home address <span class="req">(required)</span></label><input id="v-addr" name="address" autocomplete="street-address" required data-v="addr" aria-describedby="v-addr-err"><p class="err" id="v-addr-err" hidden></p></div>
       <div class="row2">
-        <label>Beds<select id="v-beds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option></select></label>
-        <label>Baths<select id="v-baths"><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></label>
+        <label>Beds<select id="v-beds" name="beds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option></select></label>
+        <label>Baths<select id="v-baths" name="baths"><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></label>
       </div>
-      <label>When are you thinking of selling?<select id="v-when"><option>Within 3 months</option><option>3 to 6 months</option><option>6 to 12 months</option><option>Just curious</option></select></label>
+      <label>When are you thinking of selling?<select id="v-when" name="when"><option>Within 3 months</option><option>3 to 6 months</option><option>6 to 12 months</option><option>Just curious</option></select></label>
       <div class="row2">
-        <div class="fld"><label for="v-name">Name <span class="req">(required)</span></label><input id="v-name" autocomplete="name" required data-v="name" aria-describedby="v-name-err"><p class="err" id="v-name-err" hidden></p></div>
-        <div class="fld"><label for="v-contact">Phone or email <span class="req">(required)</span></label><input id="v-contact" autocomplete="email" required data-v="contact" aria-describedby="v-contact-err"><p class="err" id="v-contact-err" hidden></p></div>
+        <div class="fld"><label for="v-name">Name <span class="req">(required)</span></label><input id="v-name" name="name" autocomplete="name" required data-v="name" aria-describedby="v-name-err"><p class="err" id="v-name-err" hidden></p></div>
+        <div class="fld"><label for="v-contact">Phone or email <span class="req">(required)</span></label><input id="v-contact" name="contact" autocomplete="email" required data-v="contact" aria-describedby="v-contact-err"><p class="err" id="v-contact-err" hidden></p></div>
       </div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn navy" type="submit">Send to Ben</button>
-      <div class="done" role="status" tabindex="-1">This form isn't connected yet, so nothing was sent. Please call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+      <div class="done" role="status" tabindex="-1">Thanks! Ben has your message and will get back to you soon.</div>
+      <div class="fail" role="alert" tabindex="-1">That didn't go through. Please try again, or call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
     </form>
   </div>
 </section>
@@ -163,19 +165,21 @@
       <p><a class="btn line" href="https://benjamin-gibby.equity.us">Search all homes now</a></p>
       <p class="note">Search runs on Ben's Equity Real Estate site, where you can save searches and get new-listing alerts.</p>
     </div>
-    <form id="buyForm" novalidate data-check>
-      <label>Towns or areas<input id="b-towns" placeholder="Clearfield, Layton, Kaysville"></label>
+    <form id="buyForm" novalidate data-check data-send="buy">
+      <label>Towns or areas<input id="b-towns" name="towns" placeholder="Clearfield, Layton, Kaysville"></label>
       <div class="row2">
-        <label>Price up to<select id="b-price"><option>$350,000</option><option>$450,000</option><option selected>$550,000</option><option>$700,000</option><option>$900,000+</option></select></label>
-        <label>Bedrooms<select id="b-beds"><option>2+</option><option selected>3+</option><option>4+</option><option>5+</option></select></label>
+        <label>Price up to<select id="b-price" name="price"><option>$350,000</option><option>$450,000</option><option selected>$550,000</option><option>$700,000</option><option>$900,000+</option></select></label>
+        <label>Bedrooms<select id="b-beds" name="beds"><option>2+</option><option selected>3+</option><option>4+</option><option>5+</option></select></label>
       </div>
-      <label>Timeline<select id="b-when"><option>Ready now</option><option>Within 3 months</option><option>3 to 6 months</option><option>Just starting to look</option></select></label>
+      <label>Timeline<select id="b-when" name="when"><option>Ready now</option><option>Within 3 months</option><option>3 to 6 months</option><option>Just starting to look</option></select></label>
       <div class="row2">
-        <div class="fld"><label for="b-name">Name <span class="req">(required)</span></label><input id="b-name" autocomplete="name" required data-v="name" aria-describedby="b-name-err"><p class="err" id="b-name-err" hidden></p></div>
-        <div class="fld"><label for="b-contact">Phone or email <span class="req">(required)</span></label><input id="b-contact" autocomplete="email" required data-v="contact" aria-describedby="b-contact-err"><p class="err" id="b-contact-err" hidden></p></div>
+        <div class="fld"><label for="b-name">Name <span class="req">(required)</span></label><input id="b-name" name="name" autocomplete="name" required data-v="name" aria-describedby="b-name-err"><p class="err" id="b-name-err" hidden></p></div>
+        <div class="fld"><label for="b-contact">Phone or email <span class="req">(required)</span></label><input id="b-contact" name="contact" autocomplete="email" required data-v="contact" aria-describedby="b-contact-err"><p class="err" id="b-contact-err" hidden></p></div>
       </div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn navy" type="submit">Send to Ben</button>
-      <div class="done" role="status" tabindex="-1">This form isn't connected yet, so nothing was sent. Please call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+      <div class="done" role="status" tabindex="-1">Thanks! Ben has your message and will get back to you soon.</div>
+      <div class="fail" role="alert" tabindex="-1">That didn't go through. Please try again, or call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
     </form>
   </div>
 </section>
@@ -223,15 +227,17 @@
       </div>
       <p><a class="btn navy" href="#contact">Book a free 20-minute call</a> <small class="phl">placeholder</small></p>
     </div>
-    <form id="msgForm" novalidate data-check>
+    <form id="msgForm" novalidate data-check data-send="contact">
       <div class="row2">
-        <div class="fld"><label for="m-name">Name <span class="req">(required)</span></label><input id="m-name" autocomplete="name" required data-v="name" aria-describedby="m-name-err"><p class="err" id="m-name-err" hidden></p></div>
-        <div class="fld"><label for="m-contact">Phone or email <span class="req">(required)</span></label><input id="m-contact" autocomplete="email" required data-v="contact" aria-describedby="m-contact-err"><p class="err" id="m-contact-err" hidden></p></div>
+        <div class="fld"><label for="m-name">Name <span class="req">(required)</span></label><input id="m-name" name="name" autocomplete="name" required data-v="name" aria-describedby="m-name-err"><p class="err" id="m-name-err" hidden></p></div>
+        <div class="fld"><label for="m-contact">Phone or email <span class="req">(required)</span></label><input id="m-contact" name="contact" autocomplete="email" required data-v="contact" aria-describedby="m-contact-err"><p class="err" id="m-contact-err" hidden></p></div>
       </div>
-      <label>I'm interested in<select id="m-topic"><option>Selling a home</option><option>Buying a home</option><option>Renting</option><option>A consultation</option><option>Something else</option></select></label>
-      <label>Message<textarea id="m-msg"></textarea></label>
+      <label>I'm interested in<select id="m-topic" name="topic"><option>Selling a home</option><option>Buying a home</option><option>Renting</option><option>A consultation</option><option>Something else</option></select></label>
+      <label>Message<textarea id="m-msg" name="message"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn navy" type="submit">Send to Ben</button>
-      <div class="done" role="status" tabindex="-1">This form isn't connected yet, so nothing was sent. Please call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
+      <div class="done" role="status" tabindex="-1">Thanks! Ben has your message and will get back to you soon.</div>
+      <div class="fail" role="alert" tabindex="-1">That didn't go through. Please try again, or call or text Ben at <a href="tel:+18017215170">(801) 721-5170</a>.</div>
     </form>
   </div>
 </section>
@@ -251,7 +257,7 @@
 </nav>
 
 <script src="assets/net.js?v=1" defer></script>
-<script src="assets/forms.js?v=1" defer></script>
+<script src="assets/forms.js?v=c3eefd08" defer></script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -259,10 +265,6 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const svc=[["Buying","Our Expertise","Ben sets up a search for the homes you want, tours them with you and negotiates the price and terms."],["Selling","Maximize Your Value","A pricing plan from recent nearby sales, pro photos and wide online exposure, with Ben handling the offers."],["Rental","Find Your Space","Help finding a rental that fits your budget and timing, and advice for owners ready to rent out a home."],["Consultation","Tailored Guidance","A no-pressure sit-down to talk through timing, budget and whether to buy, sell or wait."]];
 document.getElementById("svc").innerHTML=svc.map(([t,g,d])=>`<div><h3>${t}</h3><p class="tag">${g}</p><p>${d} <small class="phl">placeholder</small></p></div>`).join("");
 
-for(const id of ["valForm","buyForm","msgForm"]){
-  const f=document.getElementById(id);
-  f.addEventListener("submit",e=>{e.preventDefault();f.classList.add("sent");f.querySelector(".done").focus?.()});
-}
 }
 </script>
 </body>

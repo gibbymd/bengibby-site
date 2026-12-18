@@ -21,3 +21,34 @@
     if (el.getAttribute && el.getAttribute("data-v") && el.getAttribute("aria-invalid")) check(el);
   });
 })();
+
+/* Sends the contact forms (the ones marked data-send) to Ben's inbox through a Google Apps Script web app.
+   The receiving address lives in that script, not in this public code. */
+(function () {
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbyhJywFZZhhMx_nOKQHdr-YEaG94fRQTGgMX311l8oYhUZzBxhU3RH-mCcFwdkLe3-CPA/exec";
+  var started = Date.now();
+  document.addEventListener("submit", function (ev) {
+    var f = ev.target;
+    if (!f.getAttribute || !f.getAttribute("data-send")) return;
+    ev.preventDefault();
+    var btn = f.querySelector("button[type=submit]");
+    if (btn && btn.getAttribute("aria-busy") === "true") return;
+    var data = new URLSearchParams(new FormData(f));
+    data.set("form", f.getAttribute("data-send"));
+    data.set("t", String(started));
+    data.set("page", location.href.split("#")[0]);
+    if (window.LISTING && window.LISTING.title) data.set("listing", window.LISTING.title);
+    f.classList.remove("sent", "failed");
+    if (btn) { btn.setAttribute("aria-busy", "true"); btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Sending…"; }
+    function done(ok) {
+      if (btn) { btn.removeAttribute("aria-busy"); btn.disabled = false; btn.textContent = btn.dataset.label; }
+      f.classList.add(ok ? "sent" : "failed");
+      var box = f.querySelector(ok ? ".done" : ".fail");
+      if (box) box.focus();
+    }
+    fetch(ENDPOINT, { method: "POST", body: data })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { done(!!(j && j.ok)); })
+      .catch(function () { done(false); });
+  });
+})();
