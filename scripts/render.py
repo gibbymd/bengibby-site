@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""Build the town pages and the Hill AFB hub from data/market.json and data/bah.json."""
+import datetime as dt, html, json, os, sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from towns import TOWNS, ZIP_NOTES  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = json.load(open(os.path.join(ROOT, "data", "market.json")))
+BAH = json.load(open(os.path.join(ROOT, "data", "bah.json")))
+E = html.escape
+
+INSURANCE_MO = 125      # assumed homeowners insurance per month (shown on the page)
+DEFAULT_TAX = 0.55      # % of value, used only if Census has no figure for a town
+VA_FEE = 2.15           # VA funding fee, first use, under 5% down (va.gov)
+GATE_KEYS = ("south_gate", "west_gate", "north_gate")
+MONTHS = "January February March April May June July August September October November December".split()
+
+LOGO = ('<svg viewBox="0 0 586 586" aria-hidden="true"><rect width="586" height="586" fill="#fff"/><g stroke="#b39a6e" fill="none" stroke-linecap="square">'
+        '<path d="M16 493H579M62 263V493M295 253H529V493M451 103V253M12 237L292 333M212 179L474 91" stroke-width="13"/>'
+        '<path d="M63 181V263M217 98V493M139 253H295" stroke-width="4"/></g><text x="298" y="574" text-anchor="middle" '
+        'font-family="Figtree,Arial,sans-serif" font-size="82" fill="#b39a6e" letter-spacing="4">BEN GIBBY</text></svg>')
+
+
+# ---------------------------------------------------------------- helpers
+def money(v, short=False):
+    if v is None:
+        return "n/a"
+    if short and v >= 1000:
+        return f"${v/1000:,.0f}K"
+    return f"${v:,.0f}"
+
+
+def month_name(ym):
+    if not ym:
+        return ""
+    y, m = ym[:7].split("-")
+    return f"{MONTHS[int(m)-1]} {y}"
+
+
+def day_name(iso):
+    d = dt.date.fromisoformat(iso[:10])
+    return f"{MONTHS[d.month-1]} {d.day}, {d.year}"
+
+
+def pct_change(new, old):
+    return None if not new or not old else 100 * (new - old) / old
+
+
+def delta(p, unit="%", good_up=True, label="vs a year ago"):
+    if p is None:
+        return ""
+    cls = "up" if (p >= 0) == good_up else "down"
+    arrow = "up" if p >= 0 else "down"
+    return f'<span class="{cls}">{arrow} {abs(p):.1f}{unit}</span> {label}'
+
+
+def payment(price, rate, tax_pct, down_pct=0.0, fee_pct=0.0):
+    """Monthly principal, interest, tax and insurance."""
+    loan = price * (1 - down_pct / 100) * (1 + fee_pct / 100)
+    r = rate / 100 / 12
+    pi = loan * r / (1 - (1 + r) ** -360)
+    return pi + price * tax_pct / 100 / 12 + INSURANCE_MO
+
+
+def page(title, desc, body, prefix, extra_head=""):
+    nav = (f'<a href="{prefix}index.html#homes">Homes</a><a href="{prefix}towns/index.html">Towns</a>'
+           f'<a href="{prefix}hill-afb.html">Hill AFB moves</a><a href="{prefix}index.html#sell">Sell</a>'
+           f'<a href="{prefix}index.html#about">About</a><a href="{prefix}index.html#contact">Contact</a>')
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="{E(desc)}">
+<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{prefix}assets/site.css">
+{extra_head}</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="{prefix}index.html" aria-label="Ben Gibby, home">{LOGO}<span><b>Ben Gibby</b><small>Equity Real Estate (Select)</small></span></a>
+    <nav aria-label="Site">{nav}</nav>
+    <a class="btn tan" href="tel:+18017215170">Call (801) 721-5170</a>
+  </div>
+</header>
+<main id="top">
+{body}
+</main>
+<footer>
+  <div class="wrap">
+    <div><b>Ben Gibby</b><br>Real estate agent<br>Equity Real Estate (Select)</div>
+    <div>1424 S Legend Hills Dr, Suite 100<br>Clearfield, Utah 84015<br>(801) 721-5170</div>
+    <div><a href="https://benjamin-gibby.equity.us">Search homes</a><br><a href="{prefix}towns/index.html">Town guides</a><br><a href="{prefix}hill-afb.html">Moving to Hill AFB</a></div>
+  </div>
+  <div class="wrap legal">© {dt.date.today().year} Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity. Market figures come from the public sources listed on each page and are estimates, not appraisals.</div>
+</footer>
+<div class="bar" aria-label="Quick contact">
+  <a href="tel:+18017215170">Call</a><a href="sms:+18017215170">Text</a><a href="{prefix}index.html#sell">Home value</a>
+</div>
+</body>
+</html>
+'''
+
+
+def chart(series, label):
+    """Inline SVG line chart of a monthly series [[YYYY-MM, value], ...]."""
+    if not series or len(series) < 3:
+        return ""
+    w, h, pl, pr, pt, pb = 680, 230, 64, 16, 14, 30
+    vals = [v for _, v in series]
+    lo, hi = min(vals), max(vals)
+    pad = (hi - lo) * 0.08 or hi * 0.05
+    lo, hi = lo - pad, hi + pad
+    n = len(series)
+    X = lambda i: pl + (w - pl - pr) * i / (n - 1)
+    Y = lambda v: pt + (h - pt - pb) * (1 - (v - lo) / (hi - lo))
+    pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, (_, v) in enumerate(series))
+    area = f"{X(0):.1f},{h-pb} {pts} {X(n-1):.1f},{h-pb}"
+    grid = ""
+    for k in range(4):
+        v = lo + (hi - lo) * (k + 0.5) / 4
+        grid += f'<line class="gl" x1="{pl}" x2="{w-pr}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/><text x="{pl-8}" y="{Y(v)+4:.1f}" text-anchor="end">{money(v, True)}</text>'
+    years = ""
+    seen = set()
+    for i, (ym, _) in enumerate(series):
+        y = ym[:4]
+        if ym[5:7] == "01" and y not in seen and 0 < i < n - 1:
+            seen.add(y)
+            years += f'<text x="{X(i):.1f}" y="{h-8}" text-anchor="middle">{y}</text>'
+    return (f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" aria-label="{E(label)}">{grid}'
+            f'<polygon class="ar" points="{area}"/><polyline class="ln" points="{pts}"/>{years}</svg>')
+
+
+def src_list(t=None):
+    st = D.get("status", {})
+    items = []
+    z = D.get("zillow", {}).get(t["slug"]) if t else None
+    if (t is None and D.get("zillow")) or z:
+        mo = z["month"] if z else next(iter(D["zillow"].values()))["month"]
+        items.append(f'Typical home values: <a href="https://www.zillow.com/research/data/">Zillow Home Value Index</a>, city level, {month_name(mo)}.')
+    if D.get("realtor"):
+        mo = next(iter(D["realtor"].values()))["month"]
+        items.append(f'Listings, prices and days on market: <a href="https://www.realtor.com/research/data/">Realtor.com residential listings data</a>, by ZIP code, {month_name(mo)}.')
+    if D.get("rates"):
+        items.append(f'Mortgage rates: Freddie Mac weekly average via <a href="https://fred.stlouisfed.org/series/MORTGAGE30US">FRED</a>, week of {day_name(D["rates"]["rate30"]["date"])}. Your rate will differ.')
+    if D.get("census"):
+        c = next(iter(D["census"].values()))
+        items.append(f'People, income, taxes and commutes: <a href="https://data.census.gov/">U.S. Census Bureau</a> American Community Survey 5-year estimates, {c["period"]}.')
+    if D.get("drive"):
+        items.append('Drive times: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, routed with OSRM, without traffic.')
+    items.append('Schools: <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a> from the Utah State Board of Education.')
+    when = day_name(D["updated"]) if D.get("updated") else ""
+    return ('<ul class="sources">' + "".join(f"<li>{i}</li>" for i in items) +
+            f'<li>This page rebuilds itself from these sources twice a month. Last rebuilt {when}.</li></ul>')
+
+
+def town_summary(t):
+    """Numbers used on the town index and the Hill AFB hub."""
+    s = t["slug"]
+    z = D.get("zillow", {}).get(s)
+    c = D.get("census", {}).get(s, {})
+    r = [D.get("realtor", {}).get(zp) for zp in t["zips"]]
+    r = [x for x in r if x]
+    dr = D.get("drive", {}).get(s, {})
+    gates = [(k, dr[k]) for k in GATE_KEYS if k in dr]
+    near = min(gates, key=lambda g: g[1]["minutes"]) if gates else None
+    value = z["latest"] if z else None
+    yr = pct_change(z["series"][-1][1], z["series"][-13][1]) if z and len(z["series"]) > 13 else None
+    dom = [x["median_days_on_market"] for x in r if x.get("median_days_on_market")]
+    lp = [x["median_listing_price"] for x in r if x.get("median_listing_price")]
+    return dict(slug=s, name=t["name"], county=t["county"], value=value, value_yr=yr,
+                list_price=round(sum(lp) / len(lp)) if lp else None,
+                dom=round(sum(dom) / len(dom)) if dom else None,
+                active=sum(x.get("active_listing_count") or 0 for x in r) if r else None,
+                tax_rate=c.get("tax_rate") or DEFAULT_TAX, income=c.get("median_income"),
+                gate=near[1]["name"].replace("Hill AFB ", "") if near else None,
+                gate_min=near[1]["minutes"] if near else None, gate_mi=near[1]["miles"] if near else None,
+                commute=c.get("commute_min"), veteran_pct=c.get("veteran_pct"),
+                drive={k: v for k, v in dr.items()})
+
+
+# ---------------------------------------------------------------- town page
+def town_page(t, others):
+    s = t["slug"]
+    S = town_summary(t)
+    z = D.get("zillow", {}).get(s)
+    c = D.get("census", {}).get(s)
+    rate = D.get("rates", {}).get("rate30", {}).get("value")
+    name = t["name"]
+    body = []
+
+    lead = []
+    if z:
+        lead.append(f"The typical home in {name} is worth about {money(z['latest'])}"
+                    + (f", {'up' if S['value_yr'] >= 0 else 'down'} {abs(S['value_yr']):.1f}% from a year earlier" if S['value_yr'] is not None else "")
+                    + f" (Zillow, {month_name(z['month'])}).")
+    if S["dom"]:
+        lead.append(f"Homes listed for sale in the area sat a median of {S['dom']} days.")
+    if S["gate_min"] is not None:
+        lead.append(f"The drive to Hill AFB's {S['gate']} takes about {S['gate_min']} minutes without traffic.")
+    body.append(f'''<section class="page-hero"><div class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a> / <a href="index.html">Towns</a> / {E(name)}</div>
+<h1>Living in {E(name)}, Utah</h1>
+<p>{E(" ".join(lead)) if lead else E(name + ", " + t["county"] + ". Market figures are on their way.")}</p>
+<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="https://benjamin-gibby.equity.us">See homes for sale</a><a class="btn line" href="../index.html#contact">Ask Ben about {E(name)}</a></p>
+</div></section>''')
+
+    # key numbers
+    cards = []
+    if z:
+        cards.append(("Typical home value", money(z["latest"]), delta(S["value_yr"]), f"Zillow, {month_name(z['month'])}"))
+        if len(z["series"]) > 61:
+            p5 = pct_change(z["series"][-1][1], z["series"][-61][1])
+            cards.append(("Change over 5 years", f"{p5:+.0f}%", "", "Zillow Home Value Index"))
+    if S["list_price"]:
+        cards.append(("Median list price", money(S["list_price"]), "", "Realtor.com, ZIP " + ", ".join(t["zips"])))
+    if S["dom"]:
+        cards.append(("Median days on market", f"{S['dom']} days", "", "Homes listed for sale"))
+    price = (z or {}).get("latest") or S["list_price"]
+    tax = S["tax_rate"]
+    if price and rate:
+        cards.append(("Monthly cost, 20% down", money(payment(price, rate, tax, 20)), f"at {rate:.2f}% for 30 years", "Includes tax and insurance"))
+        cards.append(("Monthly cost, VA loan, $0 down", money(payment(price, rate, tax, 0, VA_FEE)), f"funding fee of {VA_FEE}% added to the loan", "Includes tax and insurance"))
+    if cards:
+        body.append('<section class="band"><div class="wrap"><h2>The numbers right now</h2><div class="stats">' +
+                    "".join(f'<div class="stat"><div class="l">{E(a)}</div><div class="k">{E(b)}</div><div class="d">{d}</div><div class="d">{E(e)}</div></div>' for a, b, d, e in cards) +
+                    f'</div><p class="note" style="margin-top:14px">Monthly costs use the typical home value, the Census property tax rate for {E(name)} ({tax:.2f}% of value a year) and an assumed {money(INSURANCE_MO)} a month for insurance. They are estimates to compare towns, not a loan quote.</p></div></section>')
+    if z:
+        body.append(f'<section class="band alt"><div class="wrap"><h2>Home values over 10 years</h2><p class="note">Typical value of a mid-priced home in {E(name)}, each month.</p>{chart(z["series"], "Typical home value in " + name + " over 10 years")}</div></section>')
+
+    # listings by ZIP
+    rows = ""
+    for zp in t["zips"]:
+        r = D.get("realtor", {}).get(zp)
+        if not r:
+            continue
+        lp_yy = r.get("median_listing_price_yy")
+        rows += (f'<tr><td>{zp} <span class="note">{E(ZIP_NOTES.get(zp, ""))}</span></td>'
+                 f'<td class="n">{money(r.get("median_listing_price"))}</td>'
+                 f'<td class="n">{"" if lp_yy is None else f"{lp_yy*100:+.1f}%"}</td>'
+                 f'<td class="n">{int(r["active_listing_count"]) if r.get("active_listing_count") is not None else "n/a"}</td>'
+                 f'<td class="n">{int(r["median_days_on_market"]) if r.get("median_days_on_market") is not None else "n/a"}</td>'
+                 f'<td class="n">{"" if r.get("price_reduced_share") is None else "%.0f%%" % (r["price_reduced_share"] * 100)}</td>'
+                 f'<td class="n">{money(r.get("median_listing_price_per_square_foot"))}</td></tr>')
+    if rows:
+        mo = month_name(next(iter(D["realtor"].values()))["month"])
+        body.append(f'''<section class="band"><div class="wrap"><h2>Homes for sale, by ZIP code</h2>
+<p class="note">Realtor.com, {mo}. Listing data is reported by ZIP code, and some ZIP codes cover more than one town.</p>
+<div class="tblwrap"><table class="data"><thead><tr><th>ZIP code</th><th class="n">Median list price</th><th class="n">vs a year ago</th><th class="n">For sale</th><th class="n">Median days listed</th><th class="n">With a price cut</th><th class="n">Price per sq ft</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>''')
+
+    # people and place
+    if c:
+        kv = [("Population", f"{c['population']:,.0f}" if c.get("population") else None),
+              ("Median household income", money(c.get("median_income")) if c.get("median_income") else None),
+              ("Median age", f"{c['median_age']:.1f}" if c.get("median_age") else None),
+              ("Homes lived in by their owners", f"{c['owner_pct']}%" if c.get("owner_pct") is not None else None),
+              ("Households with children", f"{c['kids_pct']}%" if c.get("kids_pct") is not None else None),
+              ("Adults who are veterans", f"{c['veteran_pct']}%" if c.get("veteran_pct") is not None else None),
+              ("Adults with a college degree", f"{c['degree_pct']}%" if c.get("degree_pct") is not None else None),
+              ("Typical year homes were built", f"{c['median_year_built']:.0f}" if c.get("median_year_built") else None),
+              ("Median rent", money(c.get("median_rent")) + " a month" if c.get("median_rent") else None),
+              ("Average commute to work", f"{c['commute_min']} minutes" if c.get("commute_min") else None),
+              ("Median property tax paid", money(c.get("median_tax")) + " a year" if c.get("median_tax") else None),
+              ("Property tax as share of value", f"{c['tax_rate']:.2f}%" if c.get("tax_rate") else None)]
+        kv = [x for x in kv if x[1]]
+        body.append(f'<section class="band alt"><div class="wrap"><h2>Who lives in {E(name)}</h2><p class="note">U.S. Census Bureau, American Community Survey, {c["period"]} average.</p><div class="kv">' +
+                    "".join(f"<div><span>{E(a)}</span><b>{E(b)}</b></div>" for a, b in kv) + "</div></div></section>")
+
+    # getting around and schools
+    dr = S["drive"]
+    trips = [(v["name"], v["minutes"], v["miles"]) for k, v in dr.items() if not (s == "ogden" and k == "ogden")]
+    order = {"Hill AFB South Gate": 0, "Hill AFB West Gate": 1, "Hill AFB North Gate": 2}
+    trips.sort(key=lambda x: (order.get(x[0], 9), x[1]))
+    around = ""
+    if trips:
+        around = ('<h2>Getting around</h2><p class="note">Driving time without traffic, from the center of town.</p><div class="kv">' +
+                  "".join(f"<div><span>{E(n)}</span><b>{m} min, {mi} mi</b></div>" for n, m, mi in trips) + "</div>")
+    body.append(f'''<section class="band"><div class="wrap split"><div>{around}</div>
+<div><h2>Schools</h2><p>{E(name)} is served by <b>{E(t["district"])}</b>. Each school's ratings, test results and enrollment are on the <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a>.</p>
+<div class="ph"><b>Ben's notes on {E(name)} <small class="phl">placeholder</small></b>Which neighborhoods Ben's buyers ask about most, what is being built, and what to know about traffic and schools in {E(name)}.</div></div></div></section>''')
+
+    body.append(f'''<section class="band alt"><div class="wrap"><h2>Compare other towns</h2>
+<div class="townlinks">{"".join(f'<a href="{o["slug"]}.html">{E(o["name"])}</a>' for o in others if o["slug"] != s)}<a href="index.html">All towns side by side</a><a href="../hill-afb.html">Moving to Hill AFB</a></div>
+<h3 style="margin-top:32px">Where these numbers come from</h3>{src_list(t)}</div></section>''')
+
+    desc = f"{name}, Utah home values, homes for sale, days on market, property taxes, commutes to Hill AFB and schools, refreshed twice a month."
+    return page(f"Living in {name}, Utah: home prices, taxes and commutes | Ben Gibby", desc, "\n".join(body), "../")
+
+
+# ---------------------------------------------------------------- town index
+def town_index():
+    rows = ""
+    for t in TOWNS:
+        S = town_summary(t)
+        cell = lambda v, txt: f'<td class="n" data-v="{"" if v is None else v}">{txt if v is not None else "n/a"}</td>'
+        rows += (f'<tr><td><a href="{t["slug"]}.html">{E(t["name"])}</a></td>'
+                 + cell(S["value"], money(S["value"]))
+                 + cell(None if S["value_yr"] is None else round(S["value_yr"], 1), "" if S["value_yr"] is None else f"{S['value_yr']:+.1f}%")
+                 + cell(S["dom"], f"{S['dom']} days" if S["dom"] else "")
+                 + cell(S["gate_min"], f"{S['gate_min']} min" if S["gate_min"] is not None else "")
+                 + cell(S["income"], money(S["income"]))
+                 + cell(S["tax_rate"], f"{S['tax_rate']:.2f}%") + "</tr>")
+    body = f'''<section class="page-hero"><div class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a> / Towns</div>
+<h1>Northern Utah towns, side by side</h1>
+<p>Home values, how fast homes sell, the drive to Hill AFB, incomes and property taxes for {len(TOWNS)} towns Ben works in. Tap a column to sort, or a town for its full guide.</p>
+</div></section>
+<section class="band"><div class="wrap">
+<div class="tblwrap"><table class="data" id="cmp"><thead><tr><th><button type="button">Town</button></th><th class="n"><button type="button">Typical home value</button></th><th class="n"><button type="button">1-year change</button></th><th class="n"><button type="button">Median days listed</button></th><th class="n"><button type="button">Drive to Hill AFB</button></th><th class="n"><button type="button">Household income</button></th><th class="n"><button type="button">Property tax</button></th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="note" style="margin-top:12px">Days listed come from ZIP code data, so towns that share a ZIP code show the same figure. Drive time is to the nearest gate, without traffic. Property tax is the median tax paid as a share of median home value.</p>
+<h3 style="margin-top:32px">Where these numbers come from</h3>{src_list()}
+</div></section>
+<script>
+(function(){{var t=document.getElementById('cmp');var b=t.tBodies[0];var dir={{}};
+t.querySelectorAll('th button').forEach(function(btn,i){{btn.addEventListener('click',function(){{
+dir[i]=!dir[i];var rows=[].slice.call(b.rows);rows.sort(function(a,c){{
+if(i===0){{return (dir[i]?1:-1)*a.cells[0].textContent.localeCompare(c.cells[0].textContent);}}
+var x=parseFloat(a.cells[i].dataset.v),y=parseFloat(c.cells[i].dataset.v);
+if(isNaN(x))return 1;if(isNaN(y))return -1;return dir[i]?x-y:y-x;}});rows.forEach(function(r){{b.appendChild(r);}});}});}});}})();
+</script>'''
+    return page("Northern Utah towns compared: home values, taxes, commutes | Ben Gibby",
+                "Compare home values, days on market, Hill AFB commutes, incomes and property taxes across Layton, Kaysville, Syracuse, Clearfield, Roy, Ogden and more.",
+                body, "../")
+
+
+# ---------------------------------------------------------------- Hill AFB hub
+def hill_page():
+    towns = [town_summary(t) for t in TOWNS]
+    rate = D.get("rates", {}).get("rate30", {})
+    payload = dict(towns=[{k: v for k, v in x.items() if k != "drive"} for x in towns], bah=BAH,
+                   rate=rate.get("value"), rate_date=rate.get("date"), va_fee=VA_FEE,
+                   insurance=INSURANCE_MO)
+    commute_rows = ""
+    for x in sorted(towns, key=lambda x: (x["gate_min"] is None, x["gate_min"] or 0)):
+        d = x["drive"]
+        g = lambda k: f'{d[k]["minutes"]} min' if k in d else "n/a"
+        commute_rows += (f'<tr><td><a href="towns/{x["slug"]}.html">{E(x["name"])}</a></td><td class="n">{g("south_gate")}</td>'
+                         f'<td class="n">{g("west_gate")}</td><td class="n">{g("north_gate")}</td>'
+                         f'<td class="n">{money(x["value"])}</td></tr>')
+    grades = list(next(iter(BAH["years"].values())).keys())
+    opts = "".join(f'<option{" selected" if g == "E-5" else ""}>{g}</option>' for g in grades)
+    years = sorted(BAH["years"])
+    yopts = "".join(f'<option value="{y}">{y} rates</option>' for y in years)
+    body = f'''<section class="page-hero"><div class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Moving to Hill AFB</div>
+<h1>PCSing to Hill AFB? See what your housing allowance buys.</h1>
+<p>Put in your pay grade and see the home price your BAH covers, which towns fit, how long the drive to each gate takes, and what to do between orders and report date.</p>
+<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="#calc">Run the numbers</a><a class="btn line" href="#timeline">See the move timeline</a></p>
+</div></section>
+
+<section class="band" id="calc"><div class="wrap">
+<h2>What your BAH buys near Hill</h2>
+<p class="note">Ogden/Hill AFB housing area ({E(BAH["mha"])}). BAH figures come from DoD's rate files; check yours in the <a href="{E(BAH["official"])}">official BAH lookup</a>.</p>
+<div class="calc">
+<form id="bahform" onsubmit="return false">
+  <div class="row2">
+    <label>Pay grade<select id="grade">{opts}</select></label>
+    <label>Rates for<select id="year">{yopts}</select></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="deps" checked> I have dependents</label>
+  <div class="row2">
+    <label>Extra you'd add each month<input id="extra" type="number" inputmode="numeric" min="0" step="50" value="0"></label>
+    <label>Down payment<input id="down" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+  </div>
+  <div class="row2">
+    <label>Interest rate (%)<input id="rate" type="number" inputmode="decimal" min="1" max="15" step="0.05"></label>
+    <label>Property tax (% a year)<input id="tax" type="number" inputmode="decimal" min="0" max="3" step="0.05"></label>
+  </div>
+  <div class="row2">
+    <label>Insurance a month<input id="ins" type="number" inputmode="numeric" min="0" step="10"></label>
+    <label>HOA a month<input id="hoa" type="number" inputmode="numeric" min="0" step="10" value="0"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="exempt"> I'm exempt from the VA funding fee (for example, I get VA disability pay)</label>
+  <p class="note" id="ratenote"></p>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="bahline"></div>
+  <div class="big" id="maxprice">…</div>
+  <div class="note" id="breakdown"></div>
+  <h3 style="margin-top:20px">How the towns compare</h3>
+  <p class="note">Typical home value from Zillow against the price your budget covers.</p>
+  <ul class="fit" id="fit"></ul>
+</div>
+</div>
+<p class="note" style="margin-top:16px">This is an estimate to help you plan, not a loan approval. A lender sets your real rate and limit. It assumes a 30-year VA loan with the funding fee added to the loan ({VA_FEE}% for first use with under 5% down, per <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>).</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>The drive to each gate</h2>
+<p class="note">Minutes without traffic from the center of each town. The South Gate is open around the clock; the West and North Gates keep shorter hours, posted on <a href="https://www.hill.af.mil/About-Us/Fact-Sheets/Display/Article/2462626/gate-hours/">hill.af.mil</a>.</p>
+<div class="tblwrap"><table class="data"><thead><tr><th>Town</th><th class="n">South Gate</th><th class="n">West Gate</th><th class="n">North Gate</th><th class="n">Typical home value</th></tr></thead><tbody>{commute_rows}</tbody></table></div>
+</div></section>
+
+<section class="band" id="timeline"><div class="wrap">
+<h2>From orders to keys: a PCS timeline</h2>
+<p>Every move is different, but most buyers coming to Hill follow these steps.</p>
+<ol class="steps">
+<li><div class="when">As soon as you have orders</div><h3>Decide whether to rent or buy</h3><p>Look at base housing and the <a href="https://www.hill.af.mil/About-Us/Newcomers/">Hill AFB newcomers page</a>, then run the numbers above. If you'll be here three years or more, buying often makes sense, but it depends on your plans.</p></li>
+<li><div class="when">Right after</div><h3>Get your VA Certificate of Eligibility and talk to a lender</h3><p>Request your COE on <a href="https://www.va.gov/housing-assistance/home-loans/how-to-request-coe/">VA.gov</a> and get pre-approved, so you know your real budget before you shop.</p></li>
+<li><div class="when">60 to 90 days out</div><h3>Pick your towns</h3><p>Use the gate drive times and the <a href="towns/index.html">town comparison</a> to narrow it to two or three towns. Ben can send you homes in those towns as they list.</p></li>
+<li><div class="when">45 to 60 days out</div><h3>Tour homes, in person or by video</h3><p>Come out for a house-hunting trip, or have Ben walk homes with you on a video call and send you what the listing photos don't show.</p></li>
+<li><div class="when">30 to 45 days out</div><h3>Make an offer and set a closing date</h3><p>Line up closing with your report date. The VA appraisal and a home inspection happen while you're under contract.</p></li>
+<li><div class="when">Report week</div><h3>Close and move in</h3><p>Sign, get your keys, and schedule your household goods delivery. <a href="https://installations.militaryonesource.mil/in-depth-overview/hill-afb">Military OneSource</a> has Hill's moving and relocation contacts.</p></li>
+</ol>
+<div class="ph" style="margin-top:20px"><b>Ben's experience with military moves <small class="phl">placeholder</small></b>How many Hill families Ben has helped, what they asked most, and how he handles buyers who can't tour in person.</div>
+<p style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn navy" href="index.html#contact">Send Ben your orders date</a><a class="btn line" href="tel:+18017215170">Call (801) 721-5170</a></p>
+<h3 style="margin-top:32px">Where these numbers come from</h3>{src_list()}
+<p class="sources">Housing allowance: {E(BAH["source"])}</p>
+</div></section>
+<script>window.HILL={json.dumps(payload, separators=(",", ":"))};</script>
+<script src="assets/hill.js"></script>'''
+    return page("Moving to Hill AFB: what your BAH buys, commutes and a PCS timeline | Ben Gibby",
+                "Calculator for Hill AFB buyers: see what home price your BAH covers, which northern Utah towns fit, drive times to each gate, and a PCS buying timeline.",
+                body, "")
+
+
+def main():
+    os.makedirs(os.path.join(ROOT, "towns"), exist_ok=True)
+    for t in TOWNS:
+        open(os.path.join(ROOT, "towns", f"{t['slug']}.html"), "w").write(town_page(t, TOWNS))
+    open(os.path.join(ROOT, "towns", "index.html"), "w").write(town_index())
+    open(os.path.join(ROOT, "hill-afb.html"), "w").write(hill_page())
+    print("rendered", len(TOWNS), "town pages, town index, Hill AFB hub")
+
+
+if __name__ == "__main__":
+    main()

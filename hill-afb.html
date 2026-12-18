@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving to Hill AFB: what your BAH buys, commutes and a PCS timeline | Ben Gibby</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Calculator for Hill AFB buyers: see what home price your BAH covers, which northern Utah towns fit, drive times to each gate, and a PCS buying timeline.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Ben Gibby, home"><svg viewBox="0 0 586 586" aria-hidden="true"><rect width="586" height="586" fill="#fff"/><g stroke="#b39a6e" fill="none" stroke-linecap="square"><path d="M16 493H579M62 263V493M295 253H529V493M451 103V253M12 237L292 333M212 179L474 91" stroke-width="13"/><path d="M63 181V263M217 98V493M139 253H295" stroke-width="4"/></g><text x="298" y="574" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="82" fill="#b39a6e" letter-spacing="4">BEN GIBBY</text></svg><span><b>Ben Gibby</b><small>Equity Real Estate (Select)</small></span></a>
+    <nav aria-label="Site"><a href="index.html#homes">Homes</a><a href="towns/index.html">Towns</a><a href="hill-afb.html">Hill AFB moves</a><a href="index.html#sell">Sell</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a></nav>
+    <a class="btn tan" href="tel:+18017215170">Call (801) 721-5170</a>
+  </div>
+</header>
+<main id="top">
+<section class="page-hero"><div class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Moving to Hill AFB</div>
+<h1>PCSing to Hill AFB? See what your housing allowance buys.</h1>
+<p>Put in your pay grade and see the home price your BAH covers, which towns fit, how long the drive to each gate takes, and what to do between orders and report date.</p>
+<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="#calc">Run the numbers</a><a class="btn line" href="#timeline">See the move timeline</a></p>
+</div></section>
+
+<section class="band" id="calc"><div class="wrap">
+<h2>What your BAH buys near Hill</h2>
+<p class="note">Ogden/Hill AFB housing area (UT291). BAH figures come from DoD's rate files; check yours in the <a href="https://travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/">official BAH lookup</a>.</p>
+<div class="calc">
+<form id="bahform" onsubmit="return false">
+  <div class="row2">
+    <label>Pay grade<select id="grade"><option>E-1</option><option>E-2</option><option>E-3</option><option>E-4</option><option selected>E-5</option><option>E-6</option><option>E-7</option><option>E-8</option><option>E-9</option><option>W-1</option><option>W-2</option><option>W-3</option><option>W-4</option><option>W-5</option><option>O-1E</option><option>O-2E</option><option>O-3E</option><option>O-1</option><option>O-2</option><option>O-3</option><option>O-4</option><option>O-5</option><option>O-6</option><option>O-7</option></select></label>
+    <label>Rates for<select id="year"><option value="2026">2026 rates</option><option value="2027">2027 rates</option></select></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="deps" checked> I have dependents</label>
+  <div class="row2">
+    <label>Extra you'd add each month<input id="extra" type="number" inputmode="numeric" min="0" step="50" value="0"></label>
+    <label>Down payment<input id="down" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+  </div>
+  <div class="row2">
+    <label>Interest rate (%)<input id="rate" type="number" inputmode="decimal" min="1" max="15" step="0.05"></label>
+    <label>Property tax (% a year)<input id="tax" type="number" inputmode="decimal" min="0" max="3" step="0.05"></label>
+  </div>
+  <div class="row2">
+    <label>Insurance a month<input id="ins" type="number" inputmode="numeric" min="0" step="10"></label>
+    <label>HOA a month<input id="hoa" type="number" inputmode="numeric" min="0" step="10" value="0"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="exempt"> I'm exempt from the VA funding fee (for example, I get VA disability pay)</label>
+  <p class="note" id="ratenote"></p>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="bahline"></div>
+  <div class="big" id="maxprice">…</div>
+  <div class="note" id="breakdown"></div>
+  <h3 style="margin-top:20px">How the towns compare</h3>
+  <p class="note">Typical home value from Zillow against the price your budget covers.</p>
+  <ul class="fit" id="fit"></ul>
+</div>
+</div>
+<p class="note" style="margin-top:16px">This is an estimate to help you plan, not a loan approval. A lender sets your real rate and limit. It assumes a 30-year VA loan with the funding fee added to the loan (2.15% for first use with under 5% down, per <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>).</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>The drive to each gate</h2>
+<p class="note">Minutes without traffic from the center of each town. The South Gate is open around the clock; the West and North Gates keep shorter hours, posted on <a href="https://www.hill.af.mil/About-Us/Fact-Sheets/Display/Article/2462626/gate-hours/">hill.af.mil</a>.</p>
+<div class="tblwrap"><table class="data"><thead><tr><th>Town</th><th class="n">South Gate</th><th class="n">West Gate</th><th class="n">North Gate</th><th class="n">Typical home value</th></tr></thead><tbody><tr><td><a href="towns/layton.html">Layton</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/kaysville.html">Kaysville</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/farmington.html">Farmington</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/syracuse.html">Syracuse</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/clearfield.html">Clearfield</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/clinton.html">Clinton</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/west-point.html">West Point</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/south-weber.html">South Weber</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/roy.html">Roy</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/riverdale.html">Riverdale</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/ogden.html">Ogden</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td><a href="towns/mountain-green.html">Mountain Green</a></td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band" id="timeline"><div class="wrap">
+<h2>From orders to keys: a PCS timeline</h2>
+<p>Every move is different, but most buyers coming to Hill follow these steps.</p>
+<ol class="steps">
+<li><div class="when">As soon as you have orders</div><h3>Decide whether to rent or buy</h3><p>Look at base housing and the <a href="https://www.hill.af.mil/About-Us/Newcomers/">Hill AFB newcomers page</a>, then run the numbers above. If you'll be here three years or more, buying often makes sense, but it depends on your plans.</p></li>
+<li><div class="when">Right after</div><h3>Get your VA Certificate of Eligibility and talk to a lender</h3><p>Request your COE on <a href="https://www.va.gov/housing-assistance/home-loans/how-to-request-coe/">VA.gov</a> and get pre-approved, so you know your real budget before you shop.</p></li>
+<li><div class="when">60 to 90 days out</div><h3>Pick your towns</h3><p>Use the gate drive times and the <a href="towns/index.html">town comparison</a> to narrow it to two or three towns. Ben can send you homes in those towns as they list.</p></li>
+<li><div class="when">45 to 60 days out</div><h3>Tour homes, in person or by video</h3><p>Come out for a house-hunting trip, or have Ben walk homes with you on a video call and send you what the listing photos don't show.</p></li>
+<li><div class="when">30 to 45 days out</div><h3>Make an offer and set a closing date</h3><p>Line up closing with your report date. The VA appraisal and a home inspection happen while you're under contract.</p></li>
+<li><div class="when">Report week</div><h3>Close and move in</h3><p>Sign, get your keys, and schedule your household goods delivery. <a href="https://installations.militaryonesource.mil/in-depth-overview/hill-afb">Military OneSource</a> has Hill's moving and relocation contacts.</p></li>
+</ol>
+<div class="ph" style="margin-top:20px"><b>Ben's experience with military moves <small class="phl">placeholder</small></b>How many Hill families Ben has helped, what they asked most, and how he handles buyers who can't tour in person.</div>
+<p style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn navy" href="index.html#contact">Send Ben your orders date</a><a class="btn line" href="tel:+18017215170">Call (801) 721-5170</a></p>
+<h3 style="margin-top:32px">Where these numbers come from</h3><ul class="sources"><li>Listings, prices and days on market: <a href="https://www.realtor.com/research/data/">Realtor.com residential listings data</a>, by ZIP code, November 2026.</li><li>Schools: <a href="https://reportcard.schools.utah.gov/">Utah School Report Card</a> from the Utah State Board of Education.</li><li>This page rebuilds itself from these sources twice a month. Last rebuilt December 18, 2026.</li></ul>
+<p class="sources">Housing allowance: DoD DTMO BAH data files (BAH-ASCII-2027.zip and 2026), as tabulated by fedratecalc.com; check against the official lookup.</p>
+</div></section>
+<script>window.HILL={"towns":[{"slug":"layton","name":"Layton","county":"Davis County","value":null,"value_yr":null,"list_price":552450,"dom":60,"active":176.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"kaysville","name":"Kaysville","county":"Davis County","value":null,"value_yr":null,"list_price":671750,"dom":52,"active":88.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"farmington","name":"Farmington","county":"Davis County","value":null,"value_yr":null,"list_price":725000,"dom":77,"active":72.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"syracuse","name":"Syracuse","county":"Davis County","value":null,"value_yr":null,"list_price":594789,"dom":65,"active":108.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"clearfield","name":"Clearfield","county":"Davis County","value":null,"value_yr":null,"list_price":450000,"dom":61,"active":208.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"clinton","name":"Clinton","county":"Davis County","value":null,"value_yr":null,"list_price":450000,"dom":61,"active":208.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"west-point","name":"West Point","county":"Davis County","value":null,"value_yr":null,"list_price":450000,"dom":61,"active":208.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"south-weber","name":"South Weber","county":"Davis County","value":null,"value_yr":null,"list_price":472500,"dom":63,"active":104.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"roy","name":"Roy","county":"Weber County","value":null,"value_yr":null,"list_price":422450,"dom":58,"active":101.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"riverdale","name":"Riverdale","county":"Weber County","value":null,"value_yr":null,"list_price":472500,"dom":63,"active":104.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"ogden","name":"Ogden","county":"Weber County","value":null,"value_yr":null,"list_price":440240,"dom":78,"active":559.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null},{"slug":"mountain-green","name":"Mountain Green","county":"Morgan County","value":null,"value_yr":null,"list_price":897250,"dom":76,"active":45.0,"tax_rate":0.55,"income":null,"gate":null,"gate_min":null,"gate_mi":null,"commute":null,"veteran_pct":null}],"bah":{"area":"Ogden/Hill AFB, UT","mha":"UT291","note":"Monthly Basic Allowance for Housing. Update once a year when DoD releases the next year's rates (usually in December).","source":"DoD DTMO BAH data files (BAH-ASCII-2027.zip and 2026), as tabulated by fedratecalc.com; check against the official lookup.","official":"https://travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/","years":{"2026":{"E-1":{"with":1932,"without":1545},"E-2":{"with":1932,"without":1545},"E-3":{"with":1932,"without":1545},"E-4":{"with":1932,"without":1545},"E-5":{"with":2118,"without":1668},"E-6":{"with":2229,"without":1761},"E-7":{"with":2271,"without":1935},"E-8":{"with":2325,"without":2145},"E-9":{"with":2418,"without":2166},"W-1":{"with":2244,"without":1875},"W-2":{"with":2295,"without":2142},"W-3":{"with":2364,"without":2172},"W-4":{"with":2436,"without":2229},"W-5":{"with":2538,"without":2283},"O-1E":{"with":2277,"without":2115},"O-2E":{"with":2349,"without":2160},"O-3E":{"with":2454,"without":2214},"O-1":{"with":2139,"without":1740},"O-2":{"with":2226,"without":2058},"O-3":{"with":2361,"without":2181},"O-4":{"with":2565,"without":2265},"O-5":{"with":2715,"without":2292},"O-6":{"with":2733,"without":2340},"O-7":{"with":2751,"without":2376}},"2027":{"E-1":{"with":1944,"without":1620},"E-2":{"with":1944,"without":1620},"E-3":{"with":1944,"without":1620},"E-4":{"with":1944,"without":1620},"E-5":{"with":2130,"without":1701},"E-6":{"with":2307,"without":1773},"E-7":{"with":2349,"without":1953},"E-8":{"with":2400,"without":2172},"E-9":{"with":2484,"without":2211},"W-1":{"with":2319,"without":1890},"W-2":{"with":2370,"without":2169},"W-3":{"with":2436,"without":2220},"W-4":{"with":2505,"without":2304},"W-5":{"with":2598,"without":2358},"O-1E":{"with":2352,"without":2127},"O-2E":{"with":2421,"without":2202},"O-3E":{"with":2520,"without":2292},"O-1":{"with":2160,"without":1755},"O-2":{"with":2304,"without":2073},"O-3":{"with":2433,"without":2235},"O-4":{"with":2622,"without":2340},"O-5":{"with":2760,"without":2367},"O-6":{"with":2781,"without":2409},"O-7":{"with":2799,"without":2448}}}},"rate":null,"rate_date":null,"va_fee":2.15,"insurance":125};</script>
+<script src="assets/hill.js"></script>
+</main>
+<footer>
+  <div class="wrap">
+    <div><b>Ben Gibby</b><br>Real estate agent<br>Equity Real Estate (Select)</div>
+    <div>1424 S Legend Hills Dr, Suite 100<br>Clearfield, Utah 84015<br>(801) 721-5170</div>
+    <div><a href="https://benjamin-gibby.equity.us">Search homes</a><br><a href="towns/index.html">Town guides</a><br><a href="hill-afb.html">Moving to Hill AFB</a></div>
+  </div>
+  <div class="wrap legal">© 2026 Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity. Market figures come from the public sources listed on each page and are estimates, not appraisals.</div>
+</footer>
+<div class="bar" aria-label="Quick contact">
+  <a href="tel:+18017215170">Call</a><a href="sms:+18017215170">Text</a><a href="index.html#sell">Home value</a>
+</div>
+</body>
+</html>

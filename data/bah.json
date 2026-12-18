@@ -1,0 +1,205 @@
+{
+ "area": "Ogden/Hill AFB, UT",
+ "mha": "UT291",
+ "note": "Monthly Basic Allowance for Housing. Update once a year when DoD releases the next year's rates (usually in December).",
+ "source": "DoD DTMO BAH data files (BAH-ASCII-2027.zip and 2026), as tabulated by fedratecalc.com; check against the official lookup.",
+ "official": "https://travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/",
+ "years": {
+  "2026": {
+   "E-1": {
+    "with": 1932,
+    "without": 1545
+   },
+   "E-2": {
+    "with": 1932,
+    "without": 1545
+   },
+   "E-3": {
+    "with": 1932,
+    "without": 1545
+   },
+   "E-4": {
+    "with": 1932,
+    "without": 1545
+   },
+   "E-5": {
+    "with": 2118,
+    "without": 1668
+   },
+   "E-6": {
+    "with": 2229,
+    "without": 1761
+   },
+   "E-7": {
+    "with": 2271,
+    "without": 1935
+   },
+   "E-8": {
+    "with": 2325,
+    "without": 2145
+   },
+   "E-9": {
+    "with": 2418,
+    "without": 2166
+   },
+   "W-1": {
+    "with": 2244,
+    "without": 1875
+   },
+   "W-2": {
+    "with": 2295,
+    "without": 2142
+   },
+   "W-3": {
+    "with": 2364,
+    "without": 2172
+   },
+   "W-4": {
+    "with": 2436,
+    "without": 2229
+   },
+   "W-5": {
+    "with": 2538,
+    "without": 2283
+   },
+   "O-1E": {
+    "with": 2277,
+    "without": 2115
+   },
+   "O-2E": {
+    "with": 2349,
+    "without": 2160
+   },
+   "O-3E": {
+    "with": 2454,
+    "without": 2214
+   },
+   "O-1": {
+    "with": 2139,
+    "without": 1740
+   },
+   "O-2": {
+    "with": 2226,
+    "without": 2058
+   },
+   "O-3": {
+    "with": 2361,
+    "without": 2181
+   },
+   "O-4": {
+    "with": 2565,
+    "without": 2265
+   },
+   "O-5": {
+    "with": 2715,
+    "without": 2292
+   },
+   "O-6": {
+    "with": 2733,
+    "without": 2340
+   },
+   "O-7": {
+    "with": 2751,
+    "without": 2376
+   }
+  },
+  "2027": {
+   "E-1": {
+    "with": 1944,
+    "without": 1620
+   },
+   "E-2": {
+    "with": 1944,
+    "without": 1620
+   },
+   "E-3": {
+    "with": 1944,
+    "without": 1620
+   },
+   "E-4": {
+    "with": 1944,
+    "without": 1620
+   },
+   "E-5": {
+    "with": 2130,
+    "without": 1701
+   },
+   "E-6": {
+    "with": 2307,
+    "without": 1773
+   },
+   "E-7": {
+    "with": 2349,
+    "without": 1953
+   },
+   "E-8": {
+    "with": 2400,
+    "without": 2172
+   },
+   "E-9": {
+    "with": 2484,
+    "without": 2211
+   },
+   "W-1": {
+    "with": 2319,
+    "without": 1890
+   },
+   "W-2": {
+    "with": 2370,
+    "without": 2169
+   },
+   "W-3": {
+    "with": 2436,
+    "without": 2220
+   },
+   "W-4": {
+    "with": 2505,
+    "without": 2304
+   },
+   "W-5": {
+    "with": 2598,
+    "without": 2358
+   },
+   "O-1E": {
+    "with": 2352,
+    "without": 2127
+   },
+   "O-2E": {
+    "with": 2421,
+    "without": 2202
+   },
+   "O-3E": {
+    "with": 2520,
+    "without": 2292
+   },
+   "O-1": {
+    "with": 2160,
+    "without": 1755
+   },
+   "O-2": {
+    "with": 2304,
+    "without": 2073
+   },
+   "O-3": {
+    "with": 2433,
+    "without": 2235
+   },
+   "O-4": {
+    "with": 2622,
+    "without": 2340
+   },
+   "O-5": {
+    "with": 2760,
+    "without": 2367
+   },
+   "O-6": {
+    "with": 2781,
+    "without": 2409
+   },
+   "O-7": {
+    "with": 2799,
+    "without": 2448
+   }
+  }
+ }
+}

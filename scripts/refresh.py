@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Pull free public data for the town pages and save it to data/market.json.
+
+Sources (no keys or accounts needed):
+  - Zillow Research: Zillow Home Value Index by city (typical home value, monthly)
+  - Realtor.com Research: listing data by ZIP (list price, days on market, inventory)
+  - FRED (St. Louis Fed): Freddie Mac 30-year and 15-year average mortgage rates (weekly)
+  - U.S. Census Bureau: American Community Survey 5-year estimates (people, income, taxes, commutes)
+  - OpenStreetMap routing (OSRM): drive times without traffic
+
+Each source is fetched on its own. If one fails, the values from the last
+good run are kept, so a bad month never blanks a page.
+"""
+import csv, datetime as dt, gzip, io, json, os, sys, time, urllib.request, urllib.parse
+
+sys.path.insert(0, os.path.dirname(__file__))
+from towns import TOWNS, PLACES  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "data", "market.json")
+GATES = os.path.join(ROOT, "data", "gates.json")
+UA = "bengibby-site-data-refresh (GitHub Actions; static real estate site)"
+NOW = dt.datetime.now(dt.timezone.utc)
+
+
+def get(url, timeout=120, tries=3):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read()
+                if r.headers.get("Content-Encoding") == "gzip" or url.endswith(".gz"):
+                    data = gzip.decompress(data)
+                return data
+        except Exception as e:  # network hiccup: wait and retry
+            last = e
+            time.sleep(3 * (i + 1))
+    raise last
+
+
+def num(v):
+    try:
+        if v in (None, "", "NA", "null"):
+            return None
+        f = float(v)
+        return None if f != f else f
+    except (TypeError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------- FRED rates
+def fred_series(sid):
+    rows = list(csv.reader(io.StringIO(get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}").decode())))
+    pts = [(r[0], num(r[1])) for r in rows[1:] if len(r) > 1 and num(r[1]) is not None]
+    return pts
+
+
+def fetch_rates():
+    out = {}
+    for sid, key in (("MORTGAGE30US", "rate30"), ("MORTGAGE15US", "rate15")):
+        pts = fred_series(sid)
+        last_date, last = pts[-1]
+        d = dt.date.fromisoformat(last_date)
+        year_ago = [v for (s, v) in pts if dt.date.fromisoformat(s) <= d - dt.timedelta(days=364)]
+        out[key] = dict(value=last, date=last_date, year_ago=year_ago[-1] if year_ago else None,
+                        recent=[[s, v] for (s, v) in pts[-104:]])
+    return out
+
+
+# ---------------------------------------------------------------- Zillow ZHVI
+ZHVI = "https://files.zillowstatic.com/research/public_csvs/zhvi/City_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
+
+
+def fetch_zillow():
+    text = get(ZHVI, timeout=300).decode("utf-8", "replace")
+    rd = csv.reader(io.StringIO(text))
+    head = next(rd)
+    idx = {h: i for i, h in enumerate(head)}
+    dates = [h for h in head if len(h) == 10 and h[4] == "-"]
+    want = {(t["zillow"].lower(), t["county"].lower()): t["slug"] for t in TOWNS}
+    out = {}
+    for row in rd:
+        if row[idx["State"]] != "UT":
+            continue
+        key = (row[idx["RegionName"]].lower(), row[idx["CountyName"]].lower())
+        if key not in want:
+            continue
+        series = [[d[:7], round(num(row[idx[d]]))] for d in dates if num(row[idx[d]]) is not None]
+        if not series:
+            continue
+        out[want[key]] = dict(series=series[-121:], latest=series[-1][1], month=series[-1][0])
+    if not out:
+        raise RuntimeError("no Utah towns matched in ZHVI file")
+    return out
+
+
+# ---------------------------------------------------------------- Realtor.com
+RDC = "https://econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Zip.csv"
+RDC_FIELDS = ["median_listing_price", "median_listing_price_yy", "active_listing_count",
+              "active_listing_count_yy", "median_days_on_market", "median_days_on_market_yy",
+              "new_listing_count", "price_reduced_share", "pending_listing_count",
+              "median_listing_price_per_square_foot", "median_square_feet", "pending_ratio", "quality_flag"]
+
+
+def fetch_realtor():
+    zips = {z for t in TOWNS for z in t["zips"]}
+    rd = csv.DictReader(io.StringIO(get(RDC, timeout=300).decode("utf-8", "replace")))
+    out = {}
+    for row in rd:
+        z = (row.get("postal_code") or "").zfill(5)
+        if z in zips:
+            m = row["month_date_yyyymm"]
+            out[z] = dict(month=f"{m[:4]}-{m[4:6]}", **{f: num(row.get(f)) for f in RDC_FIELDS})
+    if not out:
+        raise RuntimeError("no ZIPs matched in Realtor.com file")
+    return out
+
+
+# ---------------------------------------------------------------- Census ACS
+ACS_VARS = {
+    "B01003_001E": "population", "B01002_001E": "median_age", "B19013_001E": "median_income",
+    "B25077_001E": "median_value", "B25064_001E": "median_rent", "B25003_001E": "occupied",
+    "B25003_002E": "owner_occupied", "B25103_001E": "median_tax", "B11005_001E": "households",
+    "B11005_002E": "households_kids", "B21001_001E": "adults", "B21001_002E": "veterans",
+    "B08013_001E": "travel_agg", "B08303_001E": "commuters", "B15003_001E": "age25",
+    "B15003_022E": "ba", "B15003_023E": "ma", "B15003_024E": "prof", "B15003_025E": "phd",
+    "B25035_001E": "median_year_built",
+}
+
+
+def fetch_census():
+    names = {t["census"].lower(): t["slug"] for t in TOWNS}
+    last_err = None
+    for year in range(NOW.year - 1, NOW.year - 4, -1):
+        q = urllib.parse.urlencode({"get": "NAME," + ",".join(ACS_VARS), "for": "place:*", "in": "state:49"})
+        url = f"https://api.census.gov/data/{year}/acs/acs5?{q}"
+        key = os.environ.get("CENSUS_API_KEY")
+        if key:
+            url += "&key=" + urllib.parse.quote(key)
+        try:
+            rows = json.loads(get(url))
+        except Exception as e:
+            last_err = e
+            continue
+        head = rows[0]
+        out = {}
+        for r in rows[1:]:
+            slug = names.get(r[0].lower())
+            if not slug:
+                continue
+            v = {ACS_VARS[h]: num(r[i]) for i, h in enumerate(head) if h in ACS_VARS}
+            v = {k: (None if (x is not None and x < -1000) else x) for k, x in v.items()}  # census null codes
+            d = dict(year=year, period=f"{year-4}-{year}")
+            for k in ("population", "median_age", "median_income", "median_value", "median_rent",
+                      "median_tax", "median_year_built"):
+                d[k] = v.get(k)
+            pct = lambda a, b: round(100 * a / b, 1) if a is not None and b else None
+            d["owner_pct"] = pct(v.get("owner_occupied"), v.get("occupied"))
+            d["kids_pct"] = pct(v.get("households_kids"), v.get("households"))
+            d["veteran_pct"] = pct(v.get("veterans"), v.get("adults"))
+            deg = [v.get(k) for k in ("ba", "ma", "prof", "phd")]
+            d["degree_pct"] = pct(sum(x for x in deg if x), v.get("age25")) if all(x is not None for x in deg) else None
+            d["commute_min"] = round(v["travel_agg"] / v["commuters"], 1) if v.get("travel_agg") and v.get("commuters") else None
+            d["tax_rate"] = round(100 * d["median_tax"] / d["median_value"], 2) if d["median_tax"] and d["median_value"] else None
+            out[slug] = d
+        if out:
+            return out
+    raise RuntimeError(f"Census ACS not available: {last_err}")
+
+
+# ---------------------------------------------------------------- Drive times
+def fetch_drive():
+    gates = json.load(open(GATES)) if os.path.exists(GATES) else {}
+    places = {}
+    for k, p in PLACES.items():
+        lat, lon = (gates[k]["lat"], gates[k]["lon"]) if k in gates else (p["lat"], p["lon"])
+        if lat is not None:
+            places[k] = dict(name=p["name"], lat=lat, lon=lon)
+    keys = list(places)
+    coords = [f"{t['lon']},{t['lat']}" for t in TOWNS] + [f"{places[k]['lon']},{places[k]['lat']}" for k in keys]
+    n = len(TOWNS)
+    q = f"sources={';'.join(map(str, range(n)))}&destinations={';'.join(map(str, range(n, n + len(keys))))}&annotations=duration,distance"
+    res = json.loads(get("https://router.project-osrm.org/table/v1/driving/" + ";".join(coords) + "?" + q))
+    if res.get("code") != "Ok":
+        raise RuntimeError(res)
+    out = {}
+    for i, t in enumerate(TOWNS):
+        out[t["slug"]] = {}
+        for j, k in enumerate(keys):
+            dur, dist = res["durations"][i][j], res["distances"][i][j]
+            if dur is not None:
+                out[t["slug"]][k] = dict(name=places[k]["name"], minutes=round(dur / 60), miles=round(dist / 1609.34, 1))
+    return out
+
+
+def discover_gates():
+    """Print OpenStreetMap features named like a gate around Hill AFB (run once to set data/gates.json)."""
+    q = '[out:json][timeout:60];(node["name"~"gate",i](41.07,-112.06,41.20,-111.90);way["name"~"gate",i](41.07,-112.06,41.20,-111.90););out center tags;'
+    res = json.loads(get("https://overpass-api.de/api/interpreter?data=" + urllib.parse.quote(q)))
+    for e in res.get("elements", []):
+        c = e.get("center", e)
+        print(e["type"], e["id"], c.get("lat"), c.get("lon"), json.dumps(e.get("tags", {}))[:300])
+
+
+# ---------------------------------------------------------------- main
+def main():
+    if "--discover-gates" in sys.argv:
+        discover_gates()
+        return
+    old = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    data = dict(old)
+    status = dict(old.get("status", {}))
+    for key, fn in (("rates", fetch_rates), ("zillow", fetch_zillow), ("realtor", fetch_realtor),
+                    ("census", fetch_census), ("drive", fetch_drive)):
+        try:
+            data[key] = fn()
+            status[key] = dict(ok=True, fetched=NOW.isoformat(timespec="minutes"))
+            print(f"ok   {key}")
+        except Exception as e:
+            st = status.get(key, {})
+            st.update(ok=False, error=str(e)[:300], tried=NOW.isoformat(timespec="minutes"))
+            status[key] = st
+            print(f"FAIL {key}: {e}", file=sys.stderr)
+    # Keep a monthly history of ZIP listing data so trends build up over time.
+    hist = data.get("realtor_history", {})
+    for z, r in (data.get("realtor") or {}).items():
+        h = hist.setdefault(z, {})
+        h[r["month"]] = {k: r.get(k) for k in ("median_listing_price", "active_listing_count", "median_days_on_market")}
+    data["realtor_history"] = hist
+    data["status"] = status
+    data["updated"] = NOW.isoformat(timespec="minutes")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w") as f:
+        json.dump(data, f, indent=1, sort_keys=True)
+    if not any(s.get("ok") for s in status.values()):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

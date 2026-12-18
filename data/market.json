@@ -1,0 +1,309 @@
+{
+ "realtor": {
+  "84015": {
+   "active_listing_count": 208.0,
+   "active_listing_count_yy": 0.1657,
+   "median_days_on_market": 61.0,
+   "median_days_on_market_yy": 0.225,
+   "median_listing_price": 450000.0,
+   "median_listing_price_per_square_foot": 235.0,
+   "median_listing_price_yy": 0.0039,
+   "median_square_feet": 1988.0,
+   "month": "2026-11",
+   "new_listing_count": 70.0,
+   "pending_listing_count": 73.0,
+   "pending_ratio": 0.3518,
+   "price_reduced_share": 0.257,
+   "quality_flag": 0.0
+  },
+  "84025": {
+   "active_listing_count": 72.0,
+   "active_listing_count_yy": 0.5889,
+   "median_days_on_market": 77.0,
+   "median_days_on_market_yy": -0.2524,
+   "median_listing_price": 725000.0,
+   "median_listing_price_per_square_foot": 268.0,
+   "median_listing_price_yy": -0.1348,
+   "median_square_feet": 3160.0,
+   "month": "2026-11",
+   "new_listing_count": 12.0,
+   "pending_listing_count": 17.0,
+   "pending_ratio": 0.2308,
+   "price_reduced_share": 0.2325,
+   "quality_flag": 1.0
+  },
+  "84037": {
+   "active_listing_count": 88.0,
+   "active_listing_count_yy": 0.4831,
+   "median_days_on_market": 52.0,
+   "median_days_on_market_yy": 0.0198,
+   "median_listing_price": 671750.0,
+   "median_listing_price_per_square_foot": 225.0,
+   "median_listing_price_yy": -0.1043,
+   "median_square_feet": 3193.0,
+   "month": "2026-11",
+   "new_listing_count": 18.0,
+   "pending_listing_count": 20.0,
+   "pending_ratio": 0.2286,
+   "price_reduced_share": 0.2752,
+   "quality_flag": 1.0
+  },
+  "84040": {
+   "active_listing_count": 70.0,
+   "active_listing_count_yy": 0.39,
+   "median_days_on_market": 63.0,
+   "median_days_on_market_yy": 0.0458,
+   "median_listing_price": 634900.0,
+   "median_listing_price_per_square_foot": 221.0,
+   "median_listing_price_yy": -0.0559,
+   "median_square_feet": 2951.0,
+   "month": "2026-11",
+   "new_listing_count": 20.0,
+   "pending_listing_count": 16.0,
+   "pending_ratio": 0.2302,
+   "price_reduced_share": 0.1971,
+   "quality_flag": 1.0
+  },
+  "84041": {
+   "active_listing_count": 106.0,
+   "active_listing_count_yy": -0.0702,
+   "median_days_on_market": 58.0,
+   "median_days_on_market_yy": 0.0043,
+   "median_listing_price": 470000.0,
+   "median_listing_price_per_square_foot": 234.0,
+   "median_listing_price_yy": 0.0331,
+   "median_square_feet": 2027.0,
+   "month": "2026-11",
+   "new_listing_count": 42.0,
+   "pending_listing_count": 35.0,
+   "pending_ratio": 0.3255,
+   "price_reduced_share": 0.191,
+   "quality_flag": 0.0
+  },
+  "84050": {
+   "active_listing_count": 45.0,
+   "active_listing_count_yy": 0.2162,
+   "median_days_on_market": 76.0,
+   "median_days_on_market_yy": 0.6398,
+   "median_listing_price": 897250.0,
+   "median_listing_price_per_square_foot": 283.0,
+   "median_listing_price_yy": 0.0782,
+   "median_square_feet": 3783.0,
+   "month": "2026-11",
+   "new_listing_count": 8.0,
+   "pending_listing_count": 5.0,
+   "pending_ratio": 0.1111,
+   "price_reduced_share": 0.216,
+   "quality_flag": 0.0
+  },
+  "84067": {
+   "active_listing_count": 101.0,
+   "active_listing_count_yy": 0.0152,
+   "median_days_on_market": 58.0,
+   "median_days_on_market_yy": -0.0413,
+   "median_listing_price": 422450.0,
+   "median_listing_price_per_square_foot": 221.0,
+   "median_listing_price_yy": -0.0377,
+   "median_square_feet": 1932.0,
+   "month": "2026-11",
+   "new_listing_count": 36.0,
+   "pending_listing_count": 31.0,
+   "pending_ratio": 0.3035,
+   "price_reduced_share": 0.3121,
+   "quality_flag": 0.0
+  },
+  "84075": {
+   "active_listing_count": 108.0,
+   "active_listing_count_yy": 0.2798,
+   "median_days_on_market": 65.0,
+   "median_days_on_market_yy": 0.217,
+   "median_listing_price": 594789.0,
+   "median_listing_price_per_square_foot": 245.0,
+   "median_listing_price_yy": 0.0481,
+   "median_square_feet": 2436.0,
+   "month": "2026-11",
+   "new_listing_count": 34.0,
+   "pending_listing_count": 32.0,
+   "pending_ratio": 0.293,
+   "price_reduced_share": 0.3233,
+   "quality_flag": 0.0
+  },
+  "84401": {
+   "active_listing_count": 178.0,
+   "active_listing_count_yy": -0.0707,
+   "median_days_on_market": 74.0,
+   "median_days_on_market_yy": 0.2672,
+   "median_listing_price": 501996.0,
+   "median_listing_price_per_square_foot": 222.0,
+   "median_listing_price_yy": -0.0328,
+   "median_square_feet": 2139.0,
+   "month": "2026-11",
+   "new_listing_count": 54.0,
+   "pending_listing_count": 39.0,
+   "pending_ratio": 0.2169,
+   "price_reduced_share": 0.3658,
+   "quality_flag": 0.0
+  },
+  "84403": {
+   "active_listing_count": 127.0,
+   "active_listing_count_yy": 0.2402,
+   "median_days_on_market": 88.0,
+   "median_days_on_market_yy": 0.2153,
+   "median_listing_price": 408725.0,
+   "median_listing_price_per_square_foot": 205.0,
+   "median_listing_price_yy": -0.0794,
+   "median_square_feet": 2085.0,
+   "month": "2026-11",
+   "new_listing_count": 36.0,
+   "pending_listing_count": 37.0,
+   "pending_ratio": 0.2925,
+   "price_reduced_share": 0.2653,
+   "quality_flag": 0.0
+  },
+  "84404": {
+   "active_listing_count": 254.0,
+   "active_listing_count_yy": 0.2426,
+   "median_days_on_market": 71.0,
+   "median_days_on_market_yy": 0.0602,
+   "median_listing_price": 410000.0,
+   "median_listing_price_per_square_foot": 232.0,
+   "median_listing_price_yy": -0.0682,
+   "median_square_feet": 1789.0,
+   "month": "2026-11",
+   "new_listing_count": 62.0,
+   "pending_listing_count": 80.0,
+   "pending_ratio": 0.3136,
+   "price_reduced_share": 0.2931,
+   "quality_flag": 0.0
+  },
+  "84405": {
+   "active_listing_count": 104.0,
+   "active_listing_count_yy": 0.0612,
+   "median_days_on_market": 63.0,
+   "median_days_on_market_yy": 0.2353,
+   "median_listing_price": 472500.0,
+   "median_listing_price_per_square_foot": 202.0,
+   "median_listing_price_yy": 0.05,
+   "median_square_feet": 2512.0,
+   "month": "2026-11",
+   "new_listing_count": 26.0,
+   "pending_listing_count": 25.0,
+   "pending_ratio": 0.2356,
+   "price_reduced_share": 0.2889,
+   "quality_flag": 0.0
+  }
+ },
+ "realtor_history": {
+  "84015": {
+   "2026-11": {
+    "active_listing_count": 208.0,
+    "median_days_on_market": 61.0,
+    "median_listing_price": 450000.0
+   }
+  },
+  "84025": {
+   "2026-11": {
+    "active_listing_count": 72.0,
+    "median_days_on_market": 77.0,
+    "median_listing_price": 725000.0
+   }
+  },
+  "84037": {
+   "2026-11": {
+    "active_listing_count": 88.0,
+    "median_days_on_market": 52.0,
+    "median_listing_price": 671750.0
+   }
+  },
+  "84040": {
+   "2026-11": {
+    "active_listing_count": 70.0,
+    "median_days_on_market": 63.0,
+    "median_listing_price": 634900.0
+   }
+  },
+  "84041": {
+   "2026-11": {
+    "active_listing_count": 106.0,
+    "median_days_on_market": 58.0,
+    "median_listing_price": 470000.0
+   }
+  },
+  "84050": {
+   "2026-11": {
+    "active_listing_count": 45.0,
+    "median_days_on_market": 76.0,
+    "median_listing_price": 897250.0
+   }
+  },
+  "84067": {
+   "2026-11": {
+    "active_listing_count": 101.0,
+    "median_days_on_market": 58.0,
+    "median_listing_price": 422450.0
+   }
+  },
+  "84075": {
+   "2026-11": {
+    "active_listing_count": 108.0,
+    "median_days_on_market": 65.0,
+    "median_listing_price": 594789.0
+   }
+  },
+  "84401": {
+   "2026-11": {
+    "active_listing_count": 178.0,
+    "median_days_on_market": 74.0,
+    "median_listing_price": 501996.0
+   }
+  },
+  "84403": {
+   "2026-11": {
+    "active_listing_count": 127.0,
+    "median_days_on_market": 88.0,
+    "median_listing_price": 408725.0
+   }
+  },
+  "84404": {
+   "2026-11": {
+    "active_listing_count": 254.0,
+    "median_days_on_market": 71.0,
+    "median_listing_price": 410000.0
+   }
+  },
+  "84405": {
+   "2026-11": {
+    "active_listing_count": 104.0,
+    "median_days_on_market": 63.0,
+    "median_listing_price": 472500.0
+   }
+  }
+ },
+ "status": {
+  "census": {
+   "error": "Census ACS not available: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "ok": false,
+   "tried": "2026-12-18T03:22+00:00"
+  },
+  "drive": {
+   "error": "<urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "ok": false,
+   "tried": "2026-12-18T03:22+00:00"
+  },
+  "rates": {
+   "error": "<urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "ok": false,
+   "tried": "2026-12-18T03:22+00:00"
+  },
+  "realtor": {
+   "fetched": "2026-12-18T03:22+00:00",
+   "ok": true
+  },
+  "zillow": {
+   "error": "<urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "ok": false,
+   "tried": "2026-12-18T03:22+00:00"
+  }
+ },
+ "updated": "2026-12-18T03:22+00:00"
+}
