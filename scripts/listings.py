@@ -44,6 +44,10 @@ def cards_html():
     return "\n".join(card(l) for l in LISTINGS)
 
 
+def tk_page_exists(tk):
+    return bool(tk) and os.path.exists(os.path.join(ROOT, "towns", f"{tk}.html"))
+
+
 def listing_page(l):
     n = len(l["photos"])
     active = l["status"].lower() == "active"
@@ -65,7 +69,8 @@ def listing_page(l):
     pay = R.pay_section({"name": town_for_search}, l["price"], rate, tax,
                         heading="Estimate your payment on this home",
                         intro=f"Starts with the {R.money(l['price'])} price and this week's average rate. Change anything, or work backward from the payment you want.",
-                        taxnote=taxnote)
+                        taxnote=taxnote,
+                        more=R.more_calcs_link(tk if tk_page_exists(tk) else None, town_for_search, "../"))
     ask_opts = (["Schedule a showing", "Ask a question about this home", "Find homes like this one"] if active
                 else ["Find homes like this one", "Ask a question about this home"])
     opts = "".join(f"<option>{E(o)}</option>" for o in ask_opts)

@@ -22,6 +22,7 @@ Each one is marked on the page with a small "PLACEHOLDER" label (`<small class="
 ## Town pages and the Hill AFB hub
 
 - `towns/` has one page per town plus a comparison table; `hill-afb.html` is the BAH calculator, gate drive times and PCS timeline.
+- `calculators.html` (built by `render.py`) holds the payment, budget-to-price, seller net sheet, rent-or-sell and assumable-loan calculators. Its town picker fills in each town's typical price and property tax; `calculators.html?town=layton` opens with a town picked, and each town page links there.
 - These pages are built by `scripts/render.py` from `data/market.json` (market data) and `data/bah.json` (housing allowance).
 - `scripts/refresh.py` pulls free public data, with no keys or accounts:
   - Zillow Home Value Index by city (typical home values, 10-year trend)

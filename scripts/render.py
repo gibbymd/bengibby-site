@@ -24,6 +24,13 @@ IRS_523 = "https://www.irs.gov/publications/p523"
 GATE_KEYS = ("south_gate", "west_gate", "north_gate")
 MONTHS = "January February March April May June July August September October November December".split()
 
+# Phone-width menu: the Menu button opens and closes the site links.
+MENU_JS = ('<script>(function(){var b=document.querySelector("header .menu"),h=document.querySelector("header");if(!b)return;'
+           'function set(o){h.classList.toggle("open",o);b.setAttribute("aria-expanded",o)}'
+           'b.addEventListener("click",function(){set(b.getAttribute("aria-expanded")!=="true")});'
+           'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&h.classList.contains("open")){set(false);b.focus()}});'
+           'document.getElementById("sitenav").addEventListener("click",function(e){if(e.target.tagName==="A")set(false)})})();</script>')
+
 LOGO = ('<svg viewBox="0 0 586 586" aria-hidden="true"><rect width="586" height="586" fill="#fff"/><g stroke="#b39a6e" fill="none" stroke-linecap="square">'
         '<path d="M16 493H579M62 263V493M295 253H529V493M451 103V253M12 237L292 333M212 179L474 91" stroke-width="13"/>'
         '<path d="M63 181V263M217 98V493M139 253H295" stroke-width="4"/></g><text x="298" y="574" text-anchor="middle" '
@@ -99,6 +106,7 @@ def by_year():
 
 def page(title, desc, body, prefix, extra_head=""):
     nav = (f'<a href="{prefix}index.html#homes">Homes</a><a href="{prefix}towns/index.html">Towns</a>'
+           f'<a href="{prefix}calculators.html">Calculators</a>'
            f'<a href="{prefix}hill-afb.html">Hill AFB moves</a><a href="{prefix}index.html#sell">Sell</a>'
            f'<a href="{prefix}index.html#about">About</a><a href="{prefix}index.html#contact">Contact</a>')
     return f'''<!DOCTYPE html>
@@ -120,10 +128,12 @@ def page(title, desc, body, prefix, extra_head=""):
 <header>
   <div class="wrap">
     <a class="brand" href="{prefix}index.html" aria-label="Ben Gibby, home">{LOGO}<span><b>Ben Gibby</b><small>Equity Real Estate (Select)</small></span></a>
-    <nav aria-label="Site">{nav}</nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="sitenav">Menu</button>
+    <nav aria-label="Site" id="sitenav">{nav}</nav>
     <a class="btn tan" href="tel:+18017215170">Call (801) 721-5170</a>
   </div>
 </header>
+{MENU_JS}
 <main id="top" tabindex="-1">
 {body}
 </main>
@@ -131,7 +141,7 @@ def page(title, desc, body, prefix, extra_head=""):
   <div class="wrap">
     <div><b>Ben Gibby</b><br>Real estate agent<br>Equity Real Estate (Select)</div>
     <div>1424 S Legend Hills Dr, Suite 100<br>Clearfield, Utah 84015<br>(801) 721-5170</div>
-    <ul class="flinks"><li><a href="https://benjamin-gibby.equity.us">Search homes</a></li><li><a href="{prefix}towns/index.html">Town guides</a></li><li><a href="{prefix}hill-afb.html">Moving to Hill AFB</a></li></ul>
+    <ul class="flinks"><li><a href="https://benjamin-gibby.equity.us">Search homes</a></li><li><a href="{prefix}towns/index.html">Town guides</a></li><li><a href="{prefix}calculators.html">Calculators</a></li><li><a href="{prefix}hill-afb.html">Moving to Hill AFB</a></li></ul>
   </div>
   <div class="wrap legal">© {dt.date.today().year} Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity. Market figures come from the public sources listed on each page and are estimates, not appraisals.</div>
 </footer>
@@ -381,7 +391,7 @@ def town_page(t, others):
     else:
         body.append(f'<section class="band"><div class="wrap narrow">{where}</div></section>')
     if price and rate:
-        body.append(pay_section(t, price, rate, tax))
+        body.append(pay_section(t, price, rate, tax, more=more_calcs_link(s, name, "../")))
         box = assume_box(t, price, rate)
         if box:
             body.append(box)
@@ -444,12 +454,12 @@ def town_page(t, others):
     return page(f"Living in {name}, Utah: home prices, taxes and commutes | Ben Gibby", desc, "\n".join(body), "../")
 
 
-def pay_section(t, price, rate, tax, heading=None, intro=None, taxnote=None):
+def pay_section(t, price, rate, tax, heading=None, intro=None, taxnote=None, prefix="../", more=None, search=None):
     name = t["name"]
     r15 = D.get("rates", {}).get("rate15", {}).get("value") or rate
     rdate = D["rates"]["rate30"]["date"]
     payload = dict(town=name, price=round(price), rate30=rate, rate15=r15, rate_date=day_name(rdate),
-                   tax=round(tax, 2), insurance=INSURANCE_MO, va_fee=VA_FEE, search=IDX + name.replace(" ", "+"))
+                   tax=round(tax, 2), insurance=INSURANCE_MO, va_fee=VA_FEE, search=search or IDX + name.replace(" ", "+"))
     return f'''<section class="band" id="payment"><div class="wrap">
 <h2>{E(heading or "Estimate your payment in " + name)}</h2>
 <p class="note">{E(intro or "Starts with the typical " + name + " home and this week's average rate. Change anything, or work backward from the payment you want.")}</p>
@@ -485,10 +495,18 @@ def pay_section(t, price, rate, tax, heading=None, intro=None, taxnote=None):
   <div class="golist" hidden><a class="btn tan" id="p_list" href="{IDX}">See homes</a><p class="note" id="p_listnote"></p></div>
 </div>
 </div>
-<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at {E(taxnote or 'the Census rate for ' + name)} ({tax:.2f}% of value a year); insurance starts at {money(INSURANCE_MO)} a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
+<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at <span id="p_taxsrc">{E(taxnote or 'the Census rate for ' + name)} ({tax:.2f}% of value a year)</span>; insurance starts at {money(INSURANCE_MO)} a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
+{more or ""}
 </div></section>
 <script>window.PAY={json.dumps(payload, separators=(",", ":"))};</script>
-<script src="../assets/pay.js?v={PAY_V}" defer></script>'''
+<script src="{prefix}assets/pay.js?v={PAY_V}" defer></script>'''
+
+
+def more_calcs_link(slug, name, prefix):
+    """Button under a town's payment calculator: the Calculators page with that town picked."""
+    q = f"?town={slug}" if slug else ""
+    label = f"More calculators for {name}" if slug else "More calculators"
+    return f'<p style="margin-top:16px"><a class="btn line" href="{prefix}calculators.html{q}">{E(label)}</a></p>'
 
 
 def assume_box(t, price, rate):
@@ -607,43 +625,9 @@ def growth_5y(z):
     return round(((b / a) ** (1 / 5) - 1) * 100, 1)
 
 
-def hub_extras(towns, rate):
-    """Assumable-loan explainer and rent-or-sell calculator for the Hill AFB page."""
-    by = by_year()
-    old = by.get(ASSUME_YEAR)
-    rnow = rate.get("value")
-    if not (old and rnow):
-        return dict(html="", scripts="")
-    ctx = ", ".join(f"{y}: {by[y]:.2f}%" for y in ("2019", "2020", "2021", "2022", "2023") if y in by)
-    layton = next((x for x in towns if x["slug"] == "layton"), towns[0])
-    price = round((layton["value"] or 450000) / 5000) * 5000
-    a_payload = dict(price=price, balance=round(price * 0.72 / 5000) * 5000, old_rate=old, years_left=30 - (int(D["rates"]["rate30"]["date"][:4]) - int(ASSUME_YEAR)),
-                     rate30=rnow, va_assume_fee=VA_ASSUME_FEE)
-    rtowns = []
-    for t in TOWNS:
-        z = D.get("zillow", {}).get(t["slug"])
-        c = D.get("census", {}).get(t["slug"], {})
-        if not (z and c.get("median_rent")):
-            continue
-        rtowns.append(dict(slug=t["slug"], name=t["name"], value=round(z["latest"] / 1000) * 1000, rent=round(c["median_rent"]),
-                           tax=round(c.get("tax_rate") or DEFAULT_TAX, 2), growth=growth_5y(z) if growth_5y(z) is not None else 3.0))
-    r_payload = dict(towns=rtowns)
-    topts = "".join(f'<option value="{x["slug"]}"{" selected" if x["slug"] == "layton" else ""}>{E(x["name"])}</option>' for x in rtowns)
-    yopts = "".join(f'<option value="{n}"{" selected" if n == 3 else ""}>{n} year{"s" if n > 1 else ""}</option>' for n in (1, 2, 3, 4, 5, 7, 10))
-    html_ = f'''<section class="band" id="assume"><div class="wrap">
-<h2>Take over a seller's low-rate loan</h2>
-<p>Some homes for sale come with a VA or FHA loan that the buyer can take over, keeping the seller's rate and the years left on it. With this week's average 30-year rate at {rnow:.2f}%, a loan made a few years ago can cut the payment a lot. Average 30-year rates by year: {ctx}.</p>
-<div class="split" style="margin-top:20px"><div>
-<h3>How it works</h3>
-<ol class="tight">
-<li><b>You apply with the seller's loan servicer.</b> For a VA loan you have to meet VA's credit standards, and the servicer has to decide within 45 days of getting your complete package (<a href="{VA_ASSUME_URL}">VA lender guidance</a>). FHA loans can be taken over too, with the lender's credit approval.</li>
-<li><b>You pay the seller their equity.</b> The loan balance is usually less than the price, so you cover the difference at closing, in cash or with a second loan.</li>
-<li><b>VA charges a {VA_ASSUME_FEE}% funding fee</b> on the balance you take over, unless you're exempt (<a href="{VA_FEES_URL}">VA.gov</a>).</li>
-<li><b>You don't have to be a veteran to take over a VA loan.</b> But unless the buyer is an eligible veteran who substitutes their own entitlement, the seller's VA entitlement stays tied to the loan (<a href="{VA_ASSUME_URL}">VA lender guidance</a>). That matters to sellers who want to buy again with a VA loan, and it's why veteran buyers are often welcome.</li>
-</ol>
-<div class="ph" style="margin-top:16px"><b>Homes with a loan you can take over <small class="phl">placeholder</small></b>A current list of homes near Hill whose sellers offer their VA or FHA loan, with the rate and balance. Ask Ben for the latest.</div>
-</div><div>
-<div class="calc one">
+def assume_form():
+    """Loan-takeover calculator markup; assets/assume.js runs it."""
+    return '''<div class="calc one">
 <form id="assumeform" onsubmit="return false">
   <div class="row2">
     <label>Price<input id="a_price" type="number" inputmode="numeric" min="0" step="5000"></label>
@@ -666,17 +650,15 @@ def hub_extras(towns, rate):
   <p class="note" id="a_detail"></p>
 </div>
 </div>
-<p class="note" style="margin-top:12px">Starts with a typical Layton price and a loan made in {ASSUME_YEAR} at that year's average rate. Put in the real numbers from a listing. An estimate, not a loan quote or approval.</p>
-</div></div>
-</div></section>
+'''
 
-<section class="band alt" id="rentsell"><div class="wrap">
-<h2>Leaving Hill? Rent it out or sell</h2>
-<p>Got orders? Compare selling now with keeping the house as a rental for a few years and selling later. It counts a property manager, empty months, upkeep and selling costs.</p>
-<div class="calc">
+
+def rent_form(topts, yopts, old, years_left, show_town=True):
+    """Rent-or-sell calculator markup; assets/rentsell.js runs it."""
+    return f'''<div class="calc">
 <form id="rentform" onsubmit="return false">
   <div class="row2">
-    <label>Town<select id="r_town">{topts}</select></label>
+    <label{"" if show_town else " hidden"}>Town<select id="r_town">{topts}</select></label>
     <label>Keep it for<select id="r_years">{yopts}</select></label>
   </div>
   <p class="note" id="r_townnote"></p>
@@ -689,7 +671,7 @@ def hub_extras(towns, rate):
     <label>Loan rate (%)<input id="r_rate" type="number" inputmode="decimal" min="0" max="15" step="0.125" value="{old}"></label>
   </div>
   <div class="row2">
-    <label>Years left on the loan<input id="r_left" type="number" inputmode="numeric" min="1" max="30" step="1" value="{a_payload["years_left"]}"></label>
+    <label>Years left on the loan<input id="r_left" type="number" inputmode="numeric" min="1" max="30" step="1" value="{years_left}"></label>
     <label>Home values grow (% a year)<input id="r_growth" type="number" inputmode="decimal" min="-10" max="15" step="0.1"></label>
   </div>
   <div class="row2">
@@ -717,6 +699,55 @@ def hub_extras(towns, rate):
   <p class="note" id="r_taxnote" hidden>Taxes can change the answer. To skip capital gains tax on a home sale, the IRS generally wants you to have lived in it 2 of the last 5 years, so renting it out more than 3 years can lose that. Service members on extended duty at least 50 miles away can pause the 5-year clock for up to 10 years (<a href="{IRS_523}">IRS Publication 523</a>). Depreciation taken while it's rented is taxed when you sell. Ask a tax pro before you decide.</p>
 </div>
 </div>
+'''
+
+
+def hub_extras(towns, rate):
+    """Assumable-loan explainer and rent-or-sell calculator for the Hill AFB page."""
+    by = by_year()
+    old = by.get(ASSUME_YEAR)
+    rnow = rate.get("value")
+    if not (old and rnow):
+        return dict(html="", scripts="")
+    ctx = ", ".join(f"{y}: {by[y]:.2f}%" for y in ("2019", "2020", "2021", "2022", "2023") if y in by)
+    layton = next((x for x in towns if x["slug"] == "layton"), towns[0])
+    price = round((layton["value"] or 450000) / 5000) * 5000
+    a_payload = dict(price=price, balance=round(price * 0.72 / 5000) * 5000, old_rate=old, years_left=30 - (int(D["rates"]["rate30"]["date"][:4]) - int(ASSUME_YEAR)),
+                     rate30=rnow, va_assume_fee=VA_ASSUME_FEE)
+    rtowns = []
+    for t in TOWNS:
+        z = D.get("zillow", {}).get(t["slug"])
+        c = D.get("census", {}).get(t["slug"], {})
+        if not (z and c.get("median_rent")):
+            continue
+        rtowns.append(dict(slug=t["slug"], name=t["name"], value=round(z["latest"] / 1000) * 1000, rent=round(c["median_rent"]),
+                           tax=round(c.get("tax_rate") or DEFAULT_TAX, 2), growth=growth_5y(z) if growth_5y(z) is not None else 3.0))
+    r_payload = dict(towns=rtowns)
+    topts = "".join(f'<option value="{x["slug"]}"{" selected" if x["slug"] == "layton" else ""}>{E(x["name"])}</option>' for x in rtowns)
+    yopts = "".join(f'<option value="{n}"{" selected" if n == 3 else ""}>{n} year{"s" if n > 1 else ""}</option>' for n in (1, 2, 3, 4, 5, 7, 10))
+    ASSUME_FORM = assume_form()
+    html_ = f'''<section class="band" id="assume"><div class="wrap">
+<h2>Take over a seller's low-rate loan</h2>
+<p>Some homes for sale come with a VA or FHA loan that the buyer can take over, keeping the seller's rate and the years left on it. With this week's average 30-year rate at {rnow:.2f}%, a loan made a few years ago can cut the payment a lot. Average 30-year rates by year: {ctx}.</p>
+<div class="split" style="margin-top:20px"><div>
+<h3>How it works</h3>
+<ol class="tight">
+<li><b>You apply with the seller's loan servicer.</b> For a VA loan you have to meet VA's credit standards, and the servicer has to decide within 45 days of getting your complete package (<a href="{VA_ASSUME_URL}">VA lender guidance</a>). FHA loans can be taken over too, with the lender's credit approval.</li>
+<li><b>You pay the seller their equity.</b> The loan balance is usually less than the price, so you cover the difference at closing, in cash or with a second loan.</li>
+<li><b>VA charges a {VA_ASSUME_FEE}% funding fee</b> on the balance you take over, unless you're exempt (<a href="{VA_FEES_URL}">VA.gov</a>).</li>
+<li><b>You don't have to be a veteran to take over a VA loan.</b> But unless the buyer is an eligible veteran who substitutes their own entitlement, the seller's VA entitlement stays tied to the loan (<a href="{VA_ASSUME_URL}">VA lender guidance</a>). That matters to sellers who want to buy again with a VA loan, and it's why veteran buyers are often welcome.</li>
+</ol>
+<div class="ph" style="margin-top:16px"><b>Homes with a loan you can take over <small class="phl">placeholder</small></b>A current list of homes near Hill whose sellers offer their VA or FHA loan, with the rate and balance. Ask Ben for the latest.</div>
+</div><div>
+{ASSUME_FORM}
+<p class="note" style="margin-top:12px">Starts with a typical Layton price and a loan made in {ASSUME_YEAR} at that year's average rate. Put in the real numbers from a listing. An estimate, not a loan quote or approval.</p>
+</div></div>
+</div></section>
+
+<section class="band alt" id="rentsell"><div class="wrap">
+<h2>Leaving Hill? Rent it out or sell</h2>
+<p>Got orders? Compare selling now with keeping the house as a rental for a few years and selling later. It counts a property manager, empty months, upkeep and selling costs.</p>
+{rent_form(topts, yopts, old, a_payload["years_left"])}
 <p class="note" style="margin-top:16px">Property manager, empty months, upkeep, selling costs and what sale money would earn are starting guesses, not facts about your home; change them to fit. An estimate to help you plan, not tax or financial advice.</p>
 <div class="ph" style="margin-top:16px"><b>Ben's help for Hill families moving away <small class="phl">placeholder</small></b>How Ben prices a home to rent or sell, the property managers he works with, and what a sale from out of state looks like.</div>
 </div></section>
@@ -819,12 +850,144 @@ def hill_page():
                 body, "")
 
 
+# ---------------------------------------------------------------- Calculators page
+CALCS_V = asset_ver("calcs.js")
+NET_V = asset_ver("net.js")
+SEARCH_ALL = "https://benjamin-gibby.equity.us"
+
+
+def net_form(prefix=""):
+    """Seller net sheet markup (same as the home page's); assets/net.js runs it."""
+    return f'''    <div class="calc">
+      <form id="netform" onsubmit="return false">
+        <div class="row2">
+          <label>Sale price<input id="n_price" type="number" inputmode="numeric" min="0" step="5000" value="500000"></label>
+          <label>Mortgage payoff<input id="n_loan" type="number" inputmode="numeric" min="0" step="1000" value="300000"></label>
+        </div>
+        <div class="row2">
+          <label>Second loan or home equity line<input id="n_loan2" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+          <label>Listing agent fee (%)<input id="n_list" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="3"></label>
+        </div>
+        <div class="row2">
+          <label>Buyer's agent fee, if you offer one (%)<input id="n_buyer" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="2.5"></label>
+          <label>Title, escrow and closing fees (%)<input id="n_title" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="1"></label>
+        </div>
+        <div class="row2">
+          <label>Help with the buyer's costs ($)<input id="n_conc" type="number" inputmode="numeric" min="0" step="500" value="0"></label>
+          <label>Repairs and other costs ($)<input id="n_other" type="number" inputmode="numeric" min="0" step="500" value="0"></label>
+        </div>
+      </form>
+      <div class="out" aria-live="polite">
+        <div class="note">Estimated cash to you at closing</div>
+        <div class="big" id="n_big">…</div>
+        <div class="kv tight" id="n_rows"></div>
+        <p class="note" id="n_detail"></p>
+        <p style="margin-top:14px"><a class="btn navy" id="n_go" href="{prefix}index.html#sell">Ask Ben for a real value</a></p>
+      </div>
+    </div>
+'''
+
+
+def _median(xs):
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+
+
+def calc_page():
+    """Every money tool on one page, with a town picker that fills in each town's numbers."""
+    rate = D.get("rates", {}).get("rate30", {}).get("value")
+    old = by_year().get(ASSUME_YEAR)
+    years_left = 30 - (int(D["rates"]["rate30"]["date"][:4]) - int(ASSUME_YEAR))
+    towns = []
+    for t in TOWNS:
+        S = town_summary(t)
+        z = D.get("zillow", {}).get(t["slug"])
+        c = D.get("census", {}).get(t["slug"], {})
+        price = S["value"] or S["list_price"]
+        if not price:
+            continue
+        towns.append(dict(slug=t["slug"], name=t["name"], price=round(price), tax=round(S["tax_rate"], 2),
+                          value=round(price / 1000) * 1000, rent=round(c["median_rent"]) if c.get("median_rent") else None,
+                          growth=(growth_5y(z) if z and growth_5y(z) is not None else 3.0),
+                          search=IDX + t["name"].replace(" ", "+")))
+    n = len(towns)
+    anyt = dict(slug="any", name="", price=round(_median([x["price"] for x in towns]) / 5000) * 5000,
+                tax=round(_median([x["tax"] for x in towns]), 2),
+                rent=round(_median([x["rent"] for x in towns])), growth=round(_median([x["growth"] for x in towns]), 1),
+                search=SEARCH_ALL)
+    anyt["value"] = anyt["price"]
+    rtowns = [dict(slug="any", name=f"the middle of the {n} towns on this site", value=anyt["value"], rent=anyt["rent"],
+                   tax=anyt["tax"], growth=anyt["growth"])]
+    rtowns += [dict(slug=x["slug"], name=x["name"], value=x["value"], rent=x["rent"], tax=x["tax"], growth=x["growth"])
+               for x in towns if x["rent"]]
+    topts_r = "".join(f'<option value="{x["slug"]}">{E(x["name"])}</option>' for x in rtowns)
+    yopts = "".join(f'<option value="{k}"{" selected" if k == 3 else ""}>{k} year{"s" if k > 1 else ""}</option>' for k in (1, 2, 3, 4, 5, 7, 10))
+    picker = (f'<option value="any">Any town (the middle of all {n})</option>'
+              + "".join(f'<option value="{x["slug"]}">{E(x["name"])}</option>' for x in towns))
+    pay = pay_section({"name": ""}, anyt["price"], rate, anyt["tax"],
+                      heading="Monthly payment, or the price you can afford",
+                      intro="Starts with the price and property tax for the town you pick above, and this week's average rate. Change anything, or switch to your monthly budget to see the highest price it covers.",
+                      taxnote=f"the middle Census rate across the {n} towns", prefix="", search=SEARCH_ALL)
+    a_payload = dict(price=anyt["price"], balance=round(anyt["price"] * 0.72 / 5000) * 5000, old_rate=old,
+                     years_left=years_left, rate30=rate, va_assume_fee=VA_ASSUME_FEE)
+    payload = dict(any=anyt, towns=towns, n=n)
+    body = f'''<section class="page-hero"><div class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Calculators</div>
+<h1>Home calculators</h1>
+<p>Monthly payments, the price your budget covers, your cash from a sale, renting out versus selling, and taking over a seller's low-rate loan. Pick a town to start with its typical price and property tax.</p>
+</div></section>
+<section class="band calcpick"><div class="wrap">
+<div class="pickrow">
+  <label class="townpick">Town<select id="c_town">{picker}</select></label>
+  <p class="note" id="c_townnote" aria-live="polite"></p>
+</div>
+<nav class="jump" aria-label="Calculators on this page">
+  <a href="#payment">Monthly payment</a><a href="#payment" data-mode="budget">Price you can afford</a><a href="#net">Cash from selling</a><a href="#rentsell">Rent out or sell</a><a href="#assume">Take over a low-rate loan</a><a href="hill-afb.html#calc">Military housing allowance (BAH)</a>
+</nav>
+</div></section>
+{pay}
+<section class="band alt" id="net"><div class="wrap">
+<h2>What would you walk away with if you sold?</h2>
+<p class="note">Put in a price and what you owe to see your cash at closing. It works out here on the page, and nothing is sent to anyone.</p>
+{net_form("")}
+<p class="note" style="margin-top:16px">The fees are starting estimates, not quotes, and agent fees are negotiable. A title company's estimate and Ben's pricing plan will be more exact. Property tax owed for the year, HOA fees and any home warranty can also come out at closing.</p>
+</div></section>
+<section class="band" id="rentsell"><div class="wrap">
+<h2>Rent it out or sell?</h2>
+<p>Compare selling now with keeping the house as a rental for a few years and selling later. It counts a property manager, empty months, upkeep and selling costs.</p>
+{rent_form(topts_r, yopts, old, years_left, show_town=False)}
+<p class="note" style="margin-top:16px">Property manager, empty months, upkeep, selling costs and what sale money would earn are starting guesses, not facts about your home; change them to fit. An estimate to help you plan, not tax or financial advice.</p>
+</div></section>
+<section class="band alt" id="assume"><div class="wrap">
+<h2>Take over a seller's low-rate loan</h2>
+<p>Some homes for sale come with a VA or FHA loan that the buyer can take over at the seller's old rate and years left. Compare that payment with a new loan at this week's rate. <a href="hill-afb.html#assume">How taking over a loan works</a>.</p>
+<div class="narrowcalc">{assume_form()}</div>
+<p class="note" style="margin-top:12px">Starts with the typical price for the town you picked and a loan made in {ASSUME_YEAR} at that year's average rate ({old:.2f}%). Put in the real numbers from a listing. An estimate, not a loan quote or approval.</p>
+</div></section>
+<section class="band"><div class="wrap">
+<h2 class="h3">Moving with the military?</h2>
+<p>The <a href="hill-afb.html#calc">Hill AFB page</a> shows the home price your housing allowance (BAH) covers, by pay grade, and which towns fit.</p>
+</div></section>
+<script>window.ASSUME={json.dumps(a_payload, separators=(",", ":"))};window.RENTSELL={json.dumps(dict(towns=rtowns), separators=(",", ":"))};window.CALCS={json.dumps(payload, separators=(",", ":"))};</script>
+<script src="assets/net.js?v={NET_V}" defer></script>
+<script src="assets/assume.js?v={ASSUME_V}" defer></script>
+<script src="assets/rentsell.js?v={RENT_V}" defer></script>
+<script src="assets/calcs.js?v={CALCS_V}" defer></script>'''
+    return page("Home calculators: payment, affordability, seller net, rent or sell | Ben Gibby",
+                "Free home calculators for northern Utah: monthly payment, the price your budget covers, cash from a sale, rent out or sell, and taking over a low-rate loan, with each town's typical price and tax.",
+                body, "")
+
+
 def main():
     os.makedirs(os.path.join(ROOT, "towns"), exist_ok=True)
     for t in TOWNS:
         open(os.path.join(ROOT, "towns", f"{t['slug']}.html"), "w").write(town_page(t, TOWNS))
     open(os.path.join(ROOT, "towns", "index.html"), "w").write(town_index())
     open(os.path.join(ROOT, "hill-afb.html"), "w").write(hill_page())
+    open(os.path.join(ROOT, "calculators.html"), "w").write(calc_page())
     import listings
     k = listings.build()
     print("rendered", len(TOWNS), "town pages, town index, Hill AFB hub,", k, "listing pages")

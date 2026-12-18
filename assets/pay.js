@@ -1,4 +1,4 @@
-/* Payment estimator on each town page. Data comes from window.PAY, set by render.py. */
+/* Payment estimator on town, listing and Calculators pages. Data comes from window.PAY, set by render.py. */
 (function () {
   var P = window.PAY;
   var f = document.getElementById("payform");
@@ -82,9 +82,9 @@
 
     var a = $("p_list");
     if (price >= 1000) {
-      a.textContent = "See " + P.town + " homes up to " + usd(price);
+      a.textContent = "See " + (P.town ? P.town + " homes" : "homes") + " up to " + usd(price);
       a.href = P.search;
-      $("p_listnote").textContent = "This opens Ben's home search for " + P.town + ", which shows every home listed on Utah's MLS. Set the price \"To\" box at the top to " + usd(price) + " to see the homes in your range.";
+      $("p_listnote").textContent = "This opens Ben's home search" + (P.town ? " for " + P.town : "") + ", which shows every home listed on Utah's MLS. Set the price \"To\" box at the top to " + usd(price) + " to see the homes in your range.";
       a.parentNode.hidden = false;
     } else {
       a.parentNode.hidden = true;

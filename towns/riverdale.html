@@ -10,17 +10,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=421c8681">
+<link rel="stylesheet" href="../assets/site.css?v=42b47a2d">
 </head>
 <body>
 <a class="skip" href="#top">Skip to main content</a>
 <header>
   <div class="wrap">
     <a class="brand" href="../index.html" aria-label="Ben Gibby, home"><svg viewBox="0 0 586 586" aria-hidden="true"><rect width="586" height="586" fill="#fff"/><g stroke="#b39a6e" fill="none" stroke-linecap="square"><path d="M16 493H579M62 263V493M295 253H529V493M451 103V253M12 237L292 333M212 179L474 91" stroke-width="13"/><path d="M63 181V263M217 98V493M139 253H295" stroke-width="4"/></g><text x="298" y="574" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="82" fill="#b39a6e" letter-spacing="4">BEN GIBBY</text></svg><span><b>Ben Gibby</b><small>Equity Real Estate (Select)</small></span></a>
-    <nav aria-label="Site"><a href="../index.html#homes">Homes</a><a href="../towns/index.html">Towns</a><a href="../hill-afb.html">Hill AFB moves</a><a href="../index.html#sell">Sell</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="sitenav">Menu</button>
+    <nav aria-label="Site" id="sitenav"><a href="../index.html#homes">Homes</a><a href="../towns/index.html">Towns</a><a href="../calculators.html">Calculators</a><a href="../hill-afb.html">Hill AFB moves</a><a href="../index.html#sell">Sell</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
     <a class="btn tan" href="tel:+18017215170">Call (801) 721-5170</a>
   </div>
 </header>
+<script>(function(){var b=document.querySelector("header .menu"),h=document.querySelector("header");if(!b)return;function set(o){h.classList.toggle("open",o);b.setAttribute("aria-expanded",o)}b.addEventListener("click",function(){set(b.getAttribute("aria-expanded")!=="true")});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&h.classList.contains("open")){set(false);b.focus()}});document.getElementById("sitenav").addEventListener("click",function(e){if(e.target.tagName==="A")set(false)})})();</script>
 <main id="top" tabindex="-1">
 <section class="page-hero photo" style="--img:url('../assets/towns/riverdale.jpg?v=293ed0d7')"><div class="wrap">
 <div class="crumbs"><a href="../index.html">Home</a> / <a href="index.html">Towns</a> / Riverdale</div>
@@ -64,10 +66,11 @@
   <div class="golist" hidden><a class="btn tan" id="p_list" href="https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/">See homes</a><p class="note" id="p_listnote"></p></div>
 </div>
 </div>
-<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at the Census rate for Riverdale (0.52% of value a year); insurance starts at $125 a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
+<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at <span id="p_taxsrc">the Census rate for Riverdale (0.52% of value a year)</span>; insurance starts at $125 a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
+<p style="margin-top:16px"><a class="btn line" href="../calculators.html?town=riverdale">More calculators for Riverdale</a></p>
 </div></section>
 <script>window.PAY={"town":"Riverdale","price":442344,"rate30":7.15,"rate15":6.55,"rate_date":"December 17, 2026","tax":0.52,"insurance":125,"va_fee":2.15,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Riverdale"};</script>
-<script src="../assets/pay.js?v=0a8edf2f" defer></script>
+<script src="../assets/pay.js?v=df080d7c" defer></script>
 <section class="band" id="assumable"><div class="wrap narrow">
 <h2>Taking over a seller's low-rate loan in Riverdale</h2>
 <p>Some homes for sale come with a VA or FHA loan that the buyer can take over at the seller's old rate. On a $398,000 loan, principal and interest is <b>$2,688 a month</b> at this week's 7.15%, and <b>$1,669 a month</b> at 2.96%, the average 30-year rate in 2021. That's $1,019 less each month.</p>
@@ -92,7 +95,7 @@
   <div class="wrap">
     <div><b>Ben Gibby</b><br>Real estate agent<br>Equity Real Estate (Select)</div>
     <div>1424 S Legend Hills Dr, Suite 100<br>Clearfield, Utah 84015<br>(801) 721-5170</div>
-    <ul class="flinks"><li><a href="https://benjamin-gibby.equity.us">Search homes</a></li><li><a href="../towns/index.html">Town guides</a></li><li><a href="../hill-afb.html">Moving to Hill AFB</a></li></ul>
+    <ul class="flinks"><li><a href="https://benjamin-gibby.equity.us">Search homes</a></li><li><a href="../towns/index.html">Town guides</a></li><li><a href="../calculators.html">Calculators</a></li><li><a href="../hill-afb.html">Moving to Hill AFB</a></li></ul>
   </div>
   <div class="wrap legal">© 2026 Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity. Market figures come from the public sources listed on each page and are estimates, not appraisals.</div>
 </footer>

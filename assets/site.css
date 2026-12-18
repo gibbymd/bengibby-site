@@ -322,3 +322,24 @@ fieldset.opts{border:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 2
 fieldset.opts legend{font-size:15px;font-weight:600;padding:0;margin-bottom:2px}
 fieldset.opts label{display:flex;align-items:center;gap:8px;font-weight:500;min-height:44px;cursor:pointer}
 fieldset.opts input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--focus)}
+
+/* phone-width menu */
+header .menu{display:none;margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:6px;font:inherit;font-weight:600;font-size:15px;min-height:42px;padding:0 14px;cursor:pointer}
+@media(max-width:900px){
+  header .menu{display:inline-flex;align-items:center}
+  header .menu+nav+.btn{margin-left:0}
+  header.open nav{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:100%;background:var(--navy);border-top:1px solid #22306b;padding:6px max(5vw,16px) 14px;box-shadow:0 8px 16px rgba(0,0,0,.25)}
+  header.open nav a{padding:12px 0;font-size:17px;border-bottom:1px solid #22306b}
+  header.open nav a:last-child{border-bottom:none}
+}
+@media(max-width:480px){header .wrap{gap:12px}header .btn.tan{padding-inline:12px;font-size:14px}}
+
+/* Calculators page */
+.calcpick{padding-block:20px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.pickrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
+.townpick{display:grid;gap:6px;font-weight:600;min-width:min(100%,260px)}
+.pickrow .note{margin:0 0 8px;flex:1 1 280px}
+nav.jump{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;font-size:15px}
+.jump a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;background:var(--bg);opacity:1}
+.jump a:hover{border-color:var(--tan);text-decoration:none}
+.narrowcalc{max-width:720px}

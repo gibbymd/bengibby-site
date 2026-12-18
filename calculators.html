@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home calculators: payment, affordability, seller net, rent or sell | Ben Gibby</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Free home calculators for northern Utah: monthly payment, the price your budget covers, cash from a sale, rent out or sell, and taking over a low-rate loan, with each town&#x27;s typical price and tax.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=42b47a2d">
+</head>
+<body>
+<a class="skip" href="#top">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Ben Gibby, home"><svg viewBox="0 0 586 586" aria-hidden="true"><rect width="586" height="586" fill="#fff"/><g stroke="#b39a6e" fill="none" stroke-linecap="square"><path d="M16 493H579M62 263V493M295 253H529V493M451 103V253M12 237L292 333M212 179L474 91" stroke-width="13"/><path d="M63 181V263M217 98V493M139 253H295" stroke-width="4"/></g><text x="298" y="574" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="82" fill="#b39a6e" letter-spacing="4">BEN GIBBY</text></svg><span><b>Ben Gibby</b><small>Equity Real Estate (Select)</small></span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="sitenav">Menu</button>
+    <nav aria-label="Site" id="sitenav"><a href="index.html#homes">Homes</a><a href="towns/index.html">Towns</a><a href="calculators.html">Calculators</a><a href="hill-afb.html">Hill AFB moves</a><a href="index.html#sell">Sell</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a></nav>
+    <a class="btn tan" href="tel:+18017215170">Call (801) 721-5170</a>
+  </div>
+</header>
+<script>(function(){var b=document.querySelector("header .menu"),h=document.querySelector("header");if(!b)return;function set(o){h.classList.toggle("open",o);b.setAttribute("aria-expanded",o)}b.addEventListener("click",function(){set(b.getAttribute("aria-expanded")!=="true")});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&h.classList.contains("open")){set(false);b.focus()}});document.getElementById("sitenav").addEventListener("click",function(e){if(e.target.tagName==="A")set(false)})})();</script>
+<main id="top" tabindex="-1">
+<section class="page-hero"><div class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Calculators</div>
+<h1>Home calculators</h1>
+<p>Monthly payments, the price your budget covers, your cash from a sale, renting out versus selling, and taking over a seller's low-rate loan. Pick a town to start with its typical price and property tax.</p>
+</div></section>
+<section class="band calcpick"><div class="wrap">
+<div class="pickrow">
+  <label class="townpick">Town<select id="c_town"><option value="any">Any town (the middle of all 12)</option><option value="layton">Layton</option><option value="kaysville">Kaysville</option><option value="farmington">Farmington</option><option value="syracuse">Syracuse</option><option value="clearfield">Clearfield</option><option value="clinton">Clinton</option><option value="west-point">West Point</option><option value="south-weber">South Weber</option><option value="roy">Roy</option><option value="riverdale">Riverdale</option><option value="ogden">Ogden</option><option value="mountain-green">Mountain Green</option></select></label>
+  <p class="note" id="c_townnote" aria-live="polite"></p>
+</div>
+<nav class="jump" aria-label="Calculators on this page">
+  <a href="#payment">Monthly payment</a><a href="#payment" data-mode="budget">Price you can afford</a><a href="#net">Cash from selling</a><a href="#rentsell">Rent out or sell</a><a href="#assume">Take over a low-rate loan</a><a href="hill-afb.html#calc">Military housing allowance (BAH)</a>
+</nav>
+</div></section>
+<section class="band" id="payment"><div class="wrap">
+<h2>Monthly payment, or the price you can afford</h2>
+<p class="note">Starts with the price and property tax for the town you pick above, and this week&#x27;s average rate. Change anything, or switch to your monthly budget to see the highest price it covers.</p>
+<div class="calc">
+<form id="payform" onsubmit="return false">
+  <div class="row2 seg" role="radiogroup" aria-label="What do you know">
+    <label class="chk"><input type="radio" name="p_mode" id="p_mode_price" checked> I know the price</label>
+    <label class="chk"><input type="radio" name="p_mode" id="p_mode_budget"> I know my monthly budget</label>
+  </div>
+  <label id="p_pricewrap">Home price<input id="p_price" type="number" inputmode="numeric" min="0" step="5000"></label>
+  <label id="p_budgetwrap" hidden>Monthly payment you want, all in<input id="p_budget" type="number" inputmode="numeric" min="0" step="50" value="2500"></label>
+  <div class="row2">
+    <label>Loan type<select id="p_type"><option value="conv">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select></label>
+    <label>Down payment (%)<input id="p_down" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10"></label>
+  </div>
+  <div class="row2">
+    <label>Loan length<select id="p_term"><option value="30">30 years</option><option value="15">15 years</option></select></label>
+    <label>Interest rate (%)<input id="p_rate" type="number" inputmode="decimal" min="1" max="15" step="0.05"></label>
+  </div>
+  <div class="row2">
+    <label>Property tax (% a year)<input id="p_tax" type="number" inputmode="decimal" min="0" max="3" step="0.05"></label>
+    <label>Insurance a month<input id="p_ins" type="number" inputmode="numeric" min="0" step="10"></label>
+  </div>
+  <label>HOA a month<input id="p_hoa" type="number" inputmode="numeric" min="0" step="10" value="0"></label>
+  <label class="chk" id="p_exemptwrap" hidden><input type="checkbox" id="p_exempt"> I'm exempt from the VA funding fee (for example, I get VA disability pay)</label>
+  <p class="note" id="p_ratenote"></p>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="p_head"></div>
+  <div class="big" id="p_big">…</div>
+  <div class="kv tight" id="p_rows"></div>
+  <p class="note" id="p_detail"></p>
+  <div class="golist" hidden><a class="btn tan" id="p_list" href="https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/">See homes</a><p class="note" id="p_listnote"></p></div>
+</div>
+</div>
+<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at <span id="p_taxsrc">the middle Census rate across the 12 towns (0.52% of value a year)</span>; insurance starts at $125 a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
+
+</div></section>
+<script>window.PAY={"town":"","price":525000,"rate30":7.15,"rate15":6.55,"rate_date":"December 17, 2026","tax":0.52,"insurance":125,"va_fee":2.15,"search":"https://benjamin-gibby.equity.us"};</script>
+<script src="assets/pay.js?v=df080d7c" defer></script>
+<section class="band alt" id="net"><div class="wrap">
+<h2>What would you walk away with if you sold?</h2>
+<p class="note">Put in a price and what you owe to see your cash at closing. It works out here on the page, and nothing is sent to anyone.</p>
+    <div class="calc">
+      <form id="netform" onsubmit="return false">
+        <div class="row2">
+          <label>Sale price<input id="n_price" type="number" inputmode="numeric" min="0" step="5000" value="500000"></label>
+          <label>Mortgage payoff<input id="n_loan" type="number" inputmode="numeric" min="0" step="1000" value="300000"></label>
+        </div>
+        <div class="row2">
+          <label>Second loan or home equity line<input id="n_loan2" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+          <label>Listing agent fee (%)<input id="n_list" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="3"></label>
+        </div>
+        <div class="row2">
+          <label>Buyer's agent fee, if you offer one (%)<input id="n_buyer" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="2.5"></label>
+          <label>Title, escrow and closing fees (%)<input id="n_title" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="1"></label>
+        </div>
+        <div class="row2">
+          <label>Help with the buyer's costs ($)<input id="n_conc" type="number" inputmode="numeric" min="0" step="500" value="0"></label>
+          <label>Repairs and other costs ($)<input id="n_other" type="number" inputmode="numeric" min="0" step="500" value="0"></label>
+        </div>
+      </form>
+      <div class="out" aria-live="polite">
+        <div class="note">Estimated cash to you at closing</div>
+        <div class="big" id="n_big">…</div>
+        <div class="kv tight" id="n_rows"></div>
+        <p class="note" id="n_detail"></p>
+        <p style="margin-top:14px"><a class="btn navy" id="n_go" href="index.html#sell">Ask Ben for a real value</a></p>
+      </div>
+    </div>
+
+<p class="note" style="margin-top:16px">The fees are starting estimates, not quotes, and agent fees are negotiable. A title company's estimate and Ben's pricing plan will be more exact. Property tax owed for the year, HOA fees and any home warranty can also come out at closing.</p>
+</div></section>
+<section class="band" id="rentsell"><div class="wrap">
+<h2>Rent it out or sell?</h2>
+<p>Compare selling now with keeping the house as a rental for a few years and selling later. It counts a property manager, empty months, upkeep and selling costs.</p>
+<div class="calc">
+<form id="rentform" onsubmit="return false">
+  <div class="row2">
+    <label hidden>Town<select id="r_town"><option value="any">the middle of the 12 towns on this site</option><option value="layton">Layton</option><option value="kaysville">Kaysville</option><option value="farmington">Farmington</option><option value="syracuse">Syracuse</option><option value="clearfield">Clearfield</option><option value="clinton">Clinton</option><option value="west-point">West Point</option><option value="south-weber">South Weber</option><option value="roy">Roy</option><option value="riverdale">Riverdale</option><option value="ogden">Ogden</option><option value="mountain-green">Mountain Green</option></select></label>
+    <label>Keep it for<select id="r_years"><option value="1">1 year</option><option value="2">2 years</option><option value="3" selected>3 years</option><option value="4">4 years</option><option value="5">5 years</option><option value="7">7 years</option><option value="10">10 years</option></select></label>
+  </div>
+  <p class="note" id="r_townnote"></p>
+  <div class="row2">
+    <label>Home value today<input id="r_value" type="number" inputmode="numeric" min="0" step="5000"></label>
+    <label>Rent you'd charge a month<input id="r_rent" type="number" inputmode="numeric" min="0" step="25"></label>
+  </div>
+  <div class="row2">
+    <label>Loan balance<input id="r_bal" type="number" inputmode="numeric" min="0" step="5000"></label>
+    <label>Loan rate (%)<input id="r_rate" type="number" inputmode="decimal" min="0" max="15" step="0.125" value="2.96"></label>
+  </div>
+  <div class="row2">
+    <label>Years left on the loan<input id="r_left" type="number" inputmode="numeric" min="1" max="30" step="1" value="25"></label>
+    <label>Home values grow (% a year)<input id="r_growth" type="number" inputmode="decimal" min="-10" max="15" step="0.1"></label>
+  </div>
+  <div class="row2">
+    <label>Property manager (% of rent)<input id="r_mgmt" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="8"></label>
+    <label>Empty months (% of the year)<input id="r_vac" type="number" inputmode="decimal" min="0" max="50" step="1" value="5"></label>
+  </div>
+  <div class="row2">
+    <label>Upkeep (% of value a year)<input id="r_upkeep" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="1"></label>
+    <label>Selling costs (% of price)<input id="r_sell" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="7"></label>
+  </div>
+  <div class="row2">
+    <label>Property tax (% a year)<input id="r_tax" type="number" inputmode="decimal" min="0" max="3" step="0.05"></label>
+    <label>Insurance a month<input id="r_ins" type="number" inputmode="numeric" min="0" step="10" value="125"></label>
+  </div>
+  <div class="row2">
+    <label>HOA a month<input id="r_hoa" type="number" inputmode="numeric" min="0" step="10" value="0"></label>
+    <label>What sale money would earn (% a year)<input id="r_return" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="4"></label>
+  </div>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="r_head"></div>
+  <div class="big" id="r_big">…</div>
+  <div class="kv tight" id="r_rows"></div>
+  <p class="note" id="r_detail"></p>
+  <p class="note" id="r_taxnote" hidden>Taxes can change the answer. To skip capital gains tax on a home sale, the IRS generally wants you to have lived in it 2 of the last 5 years, so renting it out more than 3 years can lose that. Service members on extended duty at least 50 miles away can pause the 5-year clock for up to 10 years (<a href="https://www.irs.gov/publications/p523">IRS Publication 523</a>). Depreciation taken while it's rented is taxed when you sell. Ask a tax pro before you decide.</p>
+</div>
+</div>
+
+<p class="note" style="margin-top:16px">Property manager, empty months, upkeep, selling costs and what sale money would earn are starting guesses, not facts about your home; change them to fit. An estimate to help you plan, not tax or financial advice.</p>
+</div></section>
+<section class="band alt" id="assume"><div class="wrap">
+<h2>Take over a seller's low-rate loan</h2>
+<p>Some homes for sale come with a VA or FHA loan that the buyer can take over at the seller's old rate and years left. Compare that payment with a new loan at this week's rate. <a href="hill-afb.html#assume">How taking over a loan works</a>.</p>
+<div class="narrowcalc"><div class="calc one">
+<form id="assumeform" onsubmit="return false">
+  <div class="row2">
+    <label>Price<input id="a_price" type="number" inputmode="numeric" min="0" step="5000"></label>
+    <label>Loan balance you'd take over<input id="a_bal" type="number" inputmode="numeric" min="0" step="5000"></label>
+  </div>
+  <div class="row2">
+    <label>Rate on that loan (%)<input id="a_rate" type="number" inputmode="decimal" min="0" max="15" step="0.125"></label>
+    <label>Years left on it<input id="a_left" type="number" inputmode="numeric" min="1" max="30" step="1"></label>
+  </div>
+  <div class="row2">
+    <label>Loan type<select id="a_type"><option value="va">VA</option><option value="fha">FHA</option></select></label>
+    <label>Today's rate for a new loan (%)<input id="a_today" type="number" inputmode="decimal" min="1" max="15" step="0.05"></label>
+  </div>
+  <label class="chk" id="a_exemptwrap"><input type="checkbox" id="a_exempt"> I'm exempt from the VA funding fee (for example, I get VA disability pay)</label>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="a_head"></div>
+  <div class="big" id="a_big">…</div>
+  <div class="kv tight" id="a_rows"></div>
+  <p class="note" id="a_detail"></p>
+</div>
+</div>
+</div>
+<p class="note" style="margin-top:12px">Starts with the typical price for the town you picked and a loan made in 2021 at that year's average rate (2.96%). Put in the real numbers from a listing. An estimate, not a loan quote or approval.</p>
+</div></section>
+<section class="band"><div class="wrap">
+<h2 class="h3">Moving with the military?</h2>
+<p>The <a href="hill-afb.html#calc">Hill AFB page</a> shows the home price your housing allowance (BAH) covers, by pay grade, and which towns fit.</p>
+</div></section>
+<script>window.ASSUME={"price":525000,"balance":380000,"old_rate":2.96,"years_left":25,"rate30":7.15,"va_assume_fee":0.5};window.RENTSELL={"towns":[{"slug":"any","name":"the middle of the 12 towns on this site","value":525000,"rent":1558,"tax":0.52,"growth":2.3},{"slug":"layton","name":"Layton","value":511000,"rent":1538,"tax":0.53,"growth":2.2},{"slug":"kaysville","name":"Kaysville","value":670000,"rent":1538,"tax":0.49,"growth":2.7},{"slug":"farmington","name":"Farmington","value":670000,"rent":1769,"tax":0.52,"growth":3.3},{"slug":"syracuse","name":"Syracuse","value":569000,"rent":2140,"tax":0.47,"growth":2.0},{"slug":"clearfield","name":"Clearfield","value":406000,"rent":1579,"tax":0.55,"growth":2.4},{"slug":"clinton","name":"Clinton","value":480000,"rent":1698,"tax":0.52,"growth":2.0},{"slug":"west-point","name":"West Point","value":541000,"rent":1783,"tax":0.52,"growth":2.9},{"slug":"south-weber","name":"South Weber","value":588000,"rent":1469,"tax":0.5,"growth":2.6},{"slug":"roy","name":"Roy","value":421000,"rent":1624,"tax":0.6,"growth":2.2},{"slug":"riverdale","name":"Riverdale","value":442000,"rent":1502,"tax":0.52,"growth":2.0},{"slug":"ogden","name":"Ogden","value":381000,"rent":1216,"tax":0.65,"growth":2.1},{"slug":"mountain-green","name":"Mountain Green","value":723000,"rent":1423,"tax":0.53,"growth":2.5}]};window.CALCS={"any":{"slug":"any","name":"","price":525000,"tax":0.52,"rent":1558,"growth":2.3,"search":"https://benjamin-gibby.equity.us","value":525000},"towns":[{"slug":"layton","name":"Layton","price":511480,"tax":0.53,"value":511000,"rent":1538,"growth":2.2,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Layton"},{"slug":"kaysville","name":"Kaysville","price":670008,"tax":0.49,"value":670000,"rent":1538,"growth":2.7,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Kaysville"},{"slug":"farmington","name":"Farmington","price":670463,"tax":0.52,"value":670000,"rent":1769,"growth":3.3,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Farmington"},{"slug":"syracuse","name":"Syracuse","price":569258,"tax":0.47,"value":569000,"rent":2140,"growth":2.0,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Syracuse"},{"slug":"clearfield","name":"Clearfield","price":406384,"tax":0.55,"value":406000,"rent":1579,"growth":2.4,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Clearfield"},{"slug":"clinton","name":"Clinton","price":480031,"tax":0.52,"value":480000,"rent":1698,"growth":2.0,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Clinton"},{"slug":"west-point","name":"West Point","price":541127,"tax":0.52,"value":541000,"rent":1783,"growth":2.9,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/West+Point"},{"slug":"south-weber","name":"South Weber","price":588077,"tax":0.5,"value":588000,"rent":1469,"growth":2.6,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/South+Weber"},{"slug":"roy","name":"Roy","price":420760,"tax":0.6,"value":421000,"rent":1624,"growth":2.2,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Roy"},{"slug":"riverdale","name":"Riverdale","price":442344,"tax":0.52,"value":442000,"rent":1502,"growth":2.0,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Riverdale"},{"slug":"ogden","name":"Ogden","price":381440,"tax":0.65,"value":381000,"rent":1216,"growth":2.1,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Ogden"},{"slug":"mountain-green","name":"Mountain Green","price":723342,"tax":0.53,"value":723000,"rent":1423,"growth":2.5,"search":"https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/Mountain+Green"}],"n":12};</script>
+<script src="assets/net.js?v=52f43485" defer></script>
+<script src="assets/assume.js?v=9e0f2e12" defer></script>
+<script src="assets/rentsell.js?v=deab45bb" defer></script>
+<script src="assets/calcs.js?v=c0c685c2" defer></script>
+</main>
+<footer>
+  <div class="wrap">
+    <div><b>Ben Gibby</b><br>Real estate agent<br>Equity Real Estate (Select)</div>
+    <div>1424 S Legend Hills Dr, Suite 100<br>Clearfield, Utah 84015<br>(801) 721-5170</div>
+    <ul class="flinks"><li><a href="https://benjamin-gibby.equity.us">Search homes</a></li><li><a href="towns/index.html">Town guides</a></li><li><a href="calculators.html">Calculators</a></li><li><a href="hill-afb.html">Moving to Hill AFB</a></li></ul>
+  </div>
+  <div class="wrap legal">© 2026 Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity. Market figures come from the public sources listed on each page and are estimates, not appraisals.</div>
+</footer>
+<nav class="bar" aria-label="Quick contact">
+  <a href="tel:+18017215170">Call</a><a href="sms:+18017215170">Text</a><a href="index.html#sell">Home value</a>
+</nav>
+</body>
+</html>
