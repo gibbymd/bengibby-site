@@ -8,7 +8,6 @@ Each one is marked on the page with a small "PLACEHOLDER" label (`<small class="
 
 - Areas served (top facts row)
 - Seller blurb (Sell section)
-- Listing status, price, beds, baths, square feet (`homes` array in the script at the bottom)
 - One-line description for each service (`svc` array in the script)
 - Bio (About section)
 - Three reviews (Reviews section). Replace them with real client reviews used with permission, or remove the section

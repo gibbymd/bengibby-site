@@ -8,7 +8,6 @@ ROOT = R.ROOT
 LISTINGS = json.load(open(os.path.join(ROOT, "data", "listings.json")))
 LIST_V = R.asset_ver("listing.js")
 FORMS_V = R.asset_ver("forms.js")
-PH = '<small class="phl">placeholder</small>'
 
 
 def specs(l):
@@ -16,8 +15,10 @@ def specs(l):
 
 
 def status_badge(l):
-    cls = "on" if l["status"].lower() == "active" else "off"
-    return f'<span class="lstatus {cls}">{E(l["status"])}</span>'
+    # Only a home that is for sale now gets a badge. Example homes get none.
+    if l["status"].lower() != "active":
+        return ""
+    return f'<span class="lstatus on">{E(l["status"])}</span>'
 
 
 def card(l):
@@ -32,8 +33,8 @@ def card(l):
   <div class="tray" aria-hidden="true">{tray}</div>
   <div class="in">
     <h3><a class="stretch" href="{url}">{E(l["addr"])}</a></h3>
-    <p class="town">{E(l["town"])}, Utah {status_badge(l)}</p>
-    <p class="specs">{E(specs(l))} {PH}</p>
+    <p class="town">{E(l["town"])}, Utah{(" " + status_badge(l)) if status_badge(l) else ""}</p>
+    <p class="specs">{E(specs(l))}</p>
     <span class="more" aria-hidden="true">See photos and details</span>
   </div>
 </article>'''
@@ -78,8 +79,8 @@ def listing_page(l):
     body = f'''<section class="band lhead"><div class="wrap">
 <p class="lcrumbs"><a href="../index.html">Home</a> / <a href="../index.html#homes">Ben's homes</a> / {E(l["addr"])}</p>
 <div class="ltitle">
-  <div><h1>{E(l["addr"])}</h1><p class="town">{E(l["town"])}, Utah {status_badge(l)}</p></div>
-  <div class="lprice">{R.money(l["price"])} {PH}</div>
+  <div><h1>{E(l["addr"])}</h1><p class="town">{E(l["town"])}, Utah{(" " + status_badge(l)) if status_badge(l) else ""}</p></div>
+  <div class="lprice">{R.money(l["price"])}</div>
 </div>
 {note}
 <div class="lgal" id="gallery" data-n="{n}">
@@ -94,12 +95,12 @@ def listing_page(l):
 </div></section>
 <section class="band alt"><div class="wrap split">
 <div>
-  <h2>About this home {PH}</h2>
+  <h2>About this home</h2>
   {desc}
   {town_link}
 </div>
 <div>
-  <h2>The facts {PH}</h2>
+  <h2>The facts</h2>
   <div class="kv tight lfacts">{kv}</div>
   <p class="lacts">{showing}<a class="btn line" href="tel:+18017215170">Call Ben</a><a class="btn line" href="sms:+18017215170">Text Ben</a></p>
   {mls}
