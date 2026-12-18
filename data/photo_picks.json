@@ -1,6 +1,9 @@
 {
   "layton": "File:Kays Crossing with Train Evening.jpg",
-  "kaysville": "File:Old Kaysville Utah City Hall.jpeg",
+  "kaysville": {
+    "file": "File:Kaysville Tabernacle of the LDS Church.jpeg",
+    "caption": "The Kaysville Tabernacle on Main Street, built in 1912"
+  },
   "farmington": "File:Farmington bay to wastach mountains (15334133759).jpg",
   "syracuse": "File:Bison and Wasatch Mountains - Syracuse, Utah.jpg",
   "clearfield": {
