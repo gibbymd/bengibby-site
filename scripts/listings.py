@@ -7,6 +7,7 @@ E = R.E
 ROOT = R.ROOT
 LISTINGS = json.load(open(os.path.join(ROOT, "data", "listings.json")))
 LIST_V = R.asset_ver("listing.js")
+FORMS_V = R.asset_ver("forms.js")
 PH = '<small class="phl">placeholder</small>'
 
 
@@ -27,8 +28,8 @@ def card(l):
         for i, (f, _) in enumerate(l["photos"]))
     f0, a0 = l["photos"][0]
     return f'''<article class="card home">
-  <div class="tray" aria-hidden="true">{tray}</div>
   <a class="hero" href="{url}" tabindex="-1" aria-hidden="true"><img src="img/listings/{f0}" alt="" loading="lazy"><span class="count">{n} photos</span></a>
+  <div class="tray" aria-hidden="true">{tray}</div>
   <div class="in">
     <h3><a class="stretch" href="{url}">{E(l["addr"])}</a></h3>
     <p class="town">{E(l["town"])}, Utah {status_badge(l)}</p>
@@ -82,13 +83,13 @@ def listing_page(l):
 </div>
 {note}
 <div class="lgal" id="gallery" data-n="{n}">
-  <ul class="ltray" aria-label="All {n} photos">{thumbs}</ul>
   <div class="lmain">
     <button type="button" class="lzoom" aria-label="Open photo full screen"><img id="lmainimg" src="../img/listings/{f0}" alt="{E(a0)}"></button>
     <button type="button" class="gp" aria-label="Previous photo">&#8249;</button>
     <button type="button" class="gn" aria-label="Next photo">&#8250;</button>
     <span class="lcount" aria-live="polite">1 of {n}</span>
   </div>
+  <ul class="ltray" aria-label="All {n} photos">{thumbs}</ul>
 </div>
 </div></section>
 <section class="band alt"><div class="wrap split">
@@ -111,10 +112,10 @@ def listing_page(l):
   <p>Ben can answer questions about {E(l["addr"])}, set up a time to see it if it's for sale, or send you homes like it that are on the market now.</p>
   <p>Call or text <a href="tel:+18017215170">(801) 721-5170</a></p>
 </div>
-<form id="askForm" novalidate>
+<form id="askForm" novalidate data-check>
   <div class="row2">
-    <label>Name<input id="a-name" autocomplete="name"></label>
-    <label>Phone or email<input id="a-contact" autocomplete="email"></label>
+    <div class="fld"><label for="a-name">Name <span class="req">(required)</span></label><input id="a-name" autocomplete="name" required data-v="name" aria-describedby="a-name-err"><p class="err" id="a-name-err" hidden></p></div>
+    <div class="fld"><label for="a-contact">Phone or email <span class="req">(required)</span></label><input id="a-contact" autocomplete="email" required data-v="contact" aria-describedby="a-contact-err"><p class="err" id="a-contact-err" hidden></p></div>
   </div>
   <label>I'd like to<select id="a-topic">{opts}</select></label>
   <label>Message<textarea id="a-msg">I'm interested in {E(l["addr"])}, {E(l["town"])}.</textarea></label>
@@ -123,7 +124,8 @@ def listing_page(l):
 </form>
 </div></section>
 <script>window.LISTING={json.dumps({"photos": [[f"../img/listings/{f}", a] for f, a in l["photos"]], "title": l["addr"] + ", " + l["town"]}, separators=(",", ":"))};</script>
-<script src="../assets/listing.js?v={LIST_V}" defer></script>'''
+<script src="../assets/listing.js?v={LIST_V}" defer></script>
+<script src="../assets/forms.js?v={FORMS_V}" defer></script>'''
     title = f'{l["addr"]}, {l["town"]}, Utah | Ben Gibby'
     return R.page(title, f'Photos and details for {l["addr"]} in {l["town"]}, Utah.', body, "../")
 

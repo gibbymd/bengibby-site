@@ -116,6 +116,7 @@ def page(title, desc, body, prefix, extra_head=""):
 <link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_V}">
 {extra_head}</head>
 <body>
+<a class="skip" href="#top">Skip to main content</a>
 <header>
   <div class="wrap">
     <a class="brand" href="{prefix}index.html" aria-label="Ben Gibby, home">{LOGO}<span><b>Ben Gibby</b><small>Equity Real Estate (Select)</small></span></a>
@@ -123,20 +124,20 @@ def page(title, desc, body, prefix, extra_head=""):
     <a class="btn tan" href="tel:+18017215170">Call (801) 721-5170</a>
   </div>
 </header>
-<main id="top">
+<main id="top" tabindex="-1">
 {body}
 </main>
 <footer>
   <div class="wrap">
     <div><b>Ben Gibby</b><br>Real estate agent<br>Equity Real Estate (Select)</div>
     <div>1424 S Legend Hills Dr, Suite 100<br>Clearfield, Utah 84015<br>(801) 721-5170</div>
-    <div><a href="https://benjamin-gibby.equity.us">Search homes</a><br><a href="{prefix}towns/index.html">Town guides</a><br><a href="{prefix}hill-afb.html">Moving to Hill AFB</a></div>
+    <ul class="flinks"><li><a href="https://benjamin-gibby.equity.us">Search homes</a></li><li><a href="{prefix}towns/index.html">Town guides</a></li><li><a href="{prefix}hill-afb.html">Moving to Hill AFB</a></li></ul>
   </div>
   <div class="wrap legal">© {dt.date.today().year} Ben Gibby. Brokerage: Equity Real Estate (Select). Equal Housing Opportunity. Market figures come from the public sources listed on each page and are estimates, not appraisals.</div>
 </footer>
-<div class="bar" aria-label="Quick contact">
+<nav class="bar" aria-label="Quick contact">
   <a href="tel:+18017215170">Call</a><a href="sms:+18017215170">Text</a><a href="{prefix}index.html#sell">Home value</a>
-</div>
+</nav>
 </body>
 </html>
 '''
@@ -167,8 +168,16 @@ def chart(series, label):
         if ym[5:7] == "01" and y not in seen and 0 < i < n - 1:
             seen.add(y)
             years += f'<text x="{X(i):.1f}" y="{h-8}" text-anchor="middle">{y}</text>'
+    (m0, v0), (m1, v1) = series[0], series[-1]
+    lo_m, lo_v = min(series, key=lambda x: x[1])
+    hi_m, hi_v = max(series, key=lambda x: x[1])
+    pct = (v1 - v0) / v0 * 100 if v0 else 0
+    summary = (f'In {month_name(m0)} it was {money(v0)}, and in {month_name(m1)} it was {money(v1)}, '
+               f'{"up" if pct >= 0 else "down"} {abs(pct):.0f}%. The low was {money(lo_v)} in {month_name(lo_m)} '
+               f'and the high was {money(hi_v)} in {month_name(hi_m)}.')
     return (f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" aria-label="{E(label)}">{grid}'
-            f'<polygon class="ar" points="{area}"/><polyline class="ln" points="{pts}"/>{years}</svg>')
+            f'<polygon class="ar" points="{area}"/><polyline class="ln" points="{pts}"/>{years}</svg>'
+            f'<p class="note csum">{E(summary)}</p>')
 
 
 # ---------------------------------------------------------------- mini map
@@ -222,7 +231,7 @@ def mini_map(t):
              f'<rect class="frame" x="{zx0:.1f}" y="{zy0:.1f}" width="{zw:.1f}" height="{zh:.1f}"/>')
     for o in TOWNS:
         if o["slug"] != t["slug"]:
-            right += (f'<a href="{o["slug"]}.html"><title>{E(o["name"])}</title>'
+            right += (f'<a href="{o["slug"]}.html" aria-label="{E(o["name"])}"><title>{E(o["name"])}</title>'
                       f'<circle class="ot" cx="{ZX(o["lon"]):.1f}" cy="{ZY(o["lat"]):.1f}" r="4"/></a>')
     hx, hy = ZX(HILL[1]), ZY(HILL[0])
     right += (f'<rect class="afb" x="{hx - 5:.1f}" y="{hy - 5:.1f}" width="10" height="10" rx="2"/>'
@@ -235,8 +244,8 @@ def mini_map(t):
     right += (f'<circle class="me" cx="{tx:.1f}" cy="{ty:.1f}" r="7"/>'
               f'<text class="mel" x="{tx + dx:.1f}" y="{ty + 5:.1f}" text-anchor="{anchor}">{E(t["name"])}</text>')
     label = f'Map: where {t["name"]} is in Utah, with Hill AFB and nearby towns'
-    return (f'<svg class="umap" viewBox="0 0 {W} {H}" role="img" aria-label="{E(label)}">'
-            f'{left}{links}{right}</svg>')
+    return (f'<svg class="umap" viewBox="0 0 {W} {H}" role="group" aria-label="{E(label)}">'
+            f'<g aria-hidden="true">{left}{links}</g>{right}</svg>')
 
 
 def src_list(t=None, photos_note=False):
@@ -397,7 +406,7 @@ def town_page(t, others):
         mo = month_name(next(iter(D["realtor"].values()))["month"])
         body.append(f'''<section class="band"><div class="wrap"><h2>Homes for sale, by ZIP code</h2>
 <p class="note">Realtor.com, {mo}. Listing data is reported by ZIP code, and some ZIP codes cover more than one town.</p>
-<div class="tblwrap"><table class="data"><thead><tr><th>ZIP code</th><th class="n">Median list price</th><th class="n">vs a year ago</th><th class="n">For sale</th><th class="n">Median days listed</th><th class="n">With a price cut</th><th class="n">Price per sq ft</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>''')
+<div class="tblwrap" role="region" tabindex="0" aria-label="Homes for sale by ZIP code in {E(name)}, scrolls sideways"><table class="data"><thead><tr><th>ZIP code</th><th class="n">Median list price</th><th class="n">vs a year ago</th><th class="n">For sale</th><th class="n">Median days listed</th><th class="n">With a price cut</th><th class="n">Price per sq ft</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>''')
 
     # people and place
     if c:
@@ -572,9 +581,9 @@ def town_index():
 </div></section>
 <section class="band"><div class="wrap">
 {cards}
-<div class="tblwrap"><table class="data" id="cmp"><thead><tr><th><button type="button">Town</button></th><th class="n"><button type="button">Typical home value</button></th><th class="n"><button type="button">1-year change</button></th><th class="n"><button type="button">Median days listed</button></th><th class="n"><button type="button">Drive to Hill AFB</button></th><th class="n"><button type="button">Household income</button></th><th class="n"><button type="button">Property tax</button></th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="tblwrap" role="region" tabindex="0" aria-label="Town comparison table, scrolls sideways"><table class="data" id="cmp"><thead><tr><th><button type="button">Town</button></th><th class="n"><button type="button">Typical home value</button></th><th class="n"><button type="button">1-year change</button></th><th class="n"><button type="button">Median days listed</button></th><th class="n"><button type="button">Drive to Hill AFB</button></th><th class="n"><button type="button">Household income</button></th><th class="n"><button type="button">Property tax</button></th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note" style="margin-top:12px">Days listed come from ZIP code data, so towns that share a ZIP code show the same figure. Drive time is to the nearest gate, without traffic. Property tax is the median tax paid as a share of median home value.</p>
-<h3 style="margin-top:32px">Where these numbers come from</h3>{src_list(photos_note=True)}
+<h2 class="h3" style="margin-top:32px">Where these numbers come from</h2>{src_list(photos_note=True)}
 </div></section>
 <script>
 (function(){{var t=document.getElementById('cmp');var b=t.tBodies[0];var dir={{}};
@@ -783,7 +792,7 @@ def hill_page():
 <section class="band alt"><div class="wrap">
 <h2>The drive to each gate</h2>
 <p class="note">Minutes without traffic from the center of each town. The South Gate is open around the clock; the West and North Gates keep shorter hours, posted on <a href="https://www.hill.af.mil/About-Us/Fact-Sheets/Display/Article/2462626/gate-hours/">hill.af.mil</a>.</p>
-<div class="tblwrap"><table class="data"><thead><tr><th>Town</th><th class="n">South Gate</th><th class="n">West Gate</th><th class="n">North Gate</th><th class="n">Typical home value</th></tr></thead><tbody>{commute_rows}</tbody></table></div>
+<div class="tblwrap" role="region" tabindex="0" aria-label="Drive times to Hill AFB gates by town, scrolls sideways"><table class="data"><thead><tr><th>Town</th><th class="n">South Gate</th><th class="n">West Gate</th><th class="n">North Gate</th><th class="n">Typical home value</th></tr></thead><tbody>{commute_rows}</tbody></table></div>
 </div></section>
 
 {extra["html"]}
