@@ -4,8 +4,8 @@
   var fmt = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
   var years = Object.keys(H.bah.years).sort();
   // Use the rate year in effect today, or the newest one published.
-  var y = String(new Date().getFullYear());
-  $('year').value = H.bah.years[y] ? y : years[years.length - 1];
+  // Default to the newest published rates, since buyers plan ahead of their move.
+  $('year').value = years[years.length - 1];
   var taxes = H.towns.map(function (t) { return t.tax_rate; }).filter(Boolean);
   var avgTax = taxes.length ? taxes.reduce(function (a, b) { return a + b; }, 0) / taxes.length : 0.55;
   $('rate').value = H.rate ? H.rate.toFixed(2) : '6.25';
@@ -41,10 +41,15 @@
     $('bahline').textContent = yr + ' BAH for ' + g + (deps ? ' with' : ' without') + ' dependents: ' + fmt(bah) + ' a month' + (budget > bah ? ', plus ' + fmt(budget - bah) + ' of your own' : '') + '. That covers a home of about';
     $('maxprice').textContent = fmt(price);
     $('breakdown').textContent = 'Loan ' + fmt(loan) + (feePct ? ' including a ' + feePct + '% funding fee' : '') + '. Monthly: ' + fmt(loan * k) + ' principal and interest, ' + fmt(price * tax) + ' tax, ' + fmt(fixed) + ' insurance and HOA.';
+    function costAt(v) {
+      var fp = tier(v);
+      return Math.max(0, v - down) * (1 + fp / 100) * k + v * tax + fixed;
+    }
     var list = H.towns.filter(function (t) { return t.value; }).sort(function (a, b) { return a.value - b.value; });
     $('fit').innerHTML = list.length ? list.map(function (t) {
       var ok = t.value <= price;
-      var gap = ok ? 'within budget' : fmt(t.value - price) + ' over';
+      var more = costAt(t.value) - budget;
+      var gap = ok ? 'within budget' : 'about ' + fmt(Math.ceil(more / 10) * 10) + ' a month more';
       var drive = t.gate_min != null ? ', ' + t.gate_min + ' min to ' + t.gate : '';
       return '<li class="' + (ok ? 'yes' : '') + '"><span><a href="towns/' + t.slug + '.html">' + t.name + '</a> <span class="note">' + fmt(t.value) + drive + '</span></span><span>' + gap + '</span></li>';
     }).join('') : '<li>Town values are loading with the next data refresh.</li>';
