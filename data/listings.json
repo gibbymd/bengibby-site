@@ -1,0 +1,88 @@
+[
+ {
+  "slug": "4976-w-escalante-mountain-green",
+  "addr": "4976 W. Escalante",
+  "town": "Mt. Green",
+  "state": "UT",
+  "tax_key": "mountain-green",
+  "status": "Off the market",
+  "status_note": "UtahRealEstate.com showed this home as off the market on December 18, 2026.",
+  "price": 689000,
+  "beds": 4,
+  "baths": 3,
+  "sqft": 2850,
+  "lot": "0.21 acres",
+  "year": 2022,
+  "style": "Single-story with a finished basement",
+  "desc": [
+   "A newer single-story home on a quiet Mt. Green street, with the mountains right behind it. The open kitchen has a long island and opens to the dining and living space.",
+   "The primary bath has a glass shower and gold fixtures, the laundry room has built-in wood shelves, and the entry hall has a bench for coats and boots."
+  ],
+  "mls": "https://www.utahrealestate.com/2178445?st_id=232406849&actor=4027019",
+  "photos": [
+   [
+    "mt-green-1.webp",
+    "White single-story craftsman home with a two-car garage and mountains behind"
+   ],
+   [
+    "mt-green-2.webp",
+    "Open kitchen and dining area with a long island and a wood table"
+   ],
+   [
+    "mt-green-3.webp",
+    "Laundry room with open wood shelves and a front-load washer and dryer"
+   ],
+   [
+    "mt-green-4.webp",
+    "Entry hall with wainscoting and a cushioned bench"
+   ],
+   [
+    "mt-green-5.webp",
+    "Primary bath with a glass shower and gold fixtures"
+   ]
+  ]
+ },
+ {
+  "slug": "9-s-200-e-clarkston",
+  "addr": "9 South 200 East",
+  "town": "Clarkston",
+  "state": "UT",
+  "tax_key": null,
+  "status": "Off the market",
+  "status_note": "UtahRealEstate.com showed this home as off the market on December 18, 2026.",
+  "price": 349900,
+  "beds": 3,
+  "baths": 2,
+  "sqft": 1620,
+  "lot": "0.34 acres",
+  "year": 1948,
+  "style": "Brick rambler with a finished basement",
+  "desc": [
+   "A classic red brick home on a wide lawn with mature trees in Clarkston, in Cache Valley. The living room has a fireplace and two large windows, and the kitchen sink sits in a sunny corner window.",
+   "The finished basement adds a bedroom and a full bath with a tub, so there's room for guests or a home office."
+  ],
+  "mls": "https://www.utahrealestate.com/9-S-200-E-Clarkston-UT-84305/2162173",
+  "photos": [
+   [
+    "clarkston-1.webp",
+    "Red brick home on a wide green lawn with mature trees"
+   ],
+   [
+    "clarkston-2.webp",
+    "Living room with a fireplace and two big windows"
+   ],
+   [
+    "clarkston-3.webp",
+    "Kitchen with a corner window over the sink"
+   ],
+   [
+    "clarkston-4.webp",
+    "Bathroom with a tub and a wood vanity"
+   ],
+   [
+    "clarkston-5.webp",
+    "Bedroom with a window and a gray carpet"
+   ]
+  ]
+ }
+]

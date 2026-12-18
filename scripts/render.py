@@ -435,15 +435,15 @@ def town_page(t, others):
     return page(f"Living in {name}, Utah: home prices, taxes and commutes | Ben Gibby", desc, "\n".join(body), "../")
 
 
-def pay_section(t, price, rate, tax):
+def pay_section(t, price, rate, tax, heading=None, intro=None, taxnote=None):
     name = t["name"]
     r15 = D.get("rates", {}).get("rate15", {}).get("value") or rate
     rdate = D["rates"]["rate30"]["date"]
     payload = dict(town=name, price=round(price), rate30=rate, rate15=r15, rate_date=day_name(rdate),
                    tax=round(tax, 2), insurance=INSURANCE_MO, va_fee=VA_FEE, search=IDX + name.replace(" ", "+"))
     return f'''<section class="band" id="payment"><div class="wrap">
-<h2>Estimate your payment in {E(name)}</h2>
-<p class="note">Starts with the typical {E(name)} home and this week's average rate. Change anything, or work backward from the payment you want.</p>
+<h2>{E(heading or "Estimate your payment in " + name)}</h2>
+<p class="note">{E(intro or "Starts with the typical " + name + " home and this week's average rate. Change anything, or work backward from the payment you want.")}</p>
 <div class="calc">
 <form id="payform" onsubmit="return false">
   <div class="row2 seg" role="radiogroup" aria-label="What do you know">
@@ -476,7 +476,7 @@ def pay_section(t, price, rate, tax):
   <div class="golist" hidden><a class="btn tan" id="p_list" href="{IDX}">See homes</a><p class="note" id="p_listnote"></p></div>
 </div>
 </div>
-<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at the Census rate for {E(name)} ({tax:.2f}% of value a year); insurance starts at {money(INSURANCE_MO)} a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
+<p class="note" style="margin-top:16px">An estimate to help you plan, not a loan quote or approval. Property tax starts at {E(taxnote or 'the Census rate for ' + name)} ({tax:.2f}% of value a year); insurance starts at {money(INSURANCE_MO)} a month. FHA premiums follow <a href="https://www.hud.gov/">HUD</a>'s current schedule; VA funding fees follow <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA.gov</a>.</p>
 </div></section>
 <script>window.PAY={json.dumps(payload, separators=(",", ":"))};</script>
 <script src="../assets/pay.js?v={PAY_V}" defer></script>'''
@@ -816,7 +816,9 @@ def main():
         open(os.path.join(ROOT, "towns", f"{t['slug']}.html"), "w").write(town_page(t, TOWNS))
     open(os.path.join(ROOT, "towns", "index.html"), "w").write(town_index())
     open(os.path.join(ROOT, "hill-afb.html"), "w").write(hill_page())
-    print("rendered", len(TOWNS), "town pages, town index, Hill AFB hub")
+    import listings
+    k = listings.build()
+    print("rendered", len(TOWNS), "town pages, town index, Hill AFB hub,", k, "listing pages")
 
 
 if __name__ == "__main__":

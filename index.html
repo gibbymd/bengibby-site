@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=85800de9">
+<link rel="stylesheet" href="assets/site.css?v=716c6047">
 </head>
 <body>
 
@@ -56,8 +56,32 @@
 <section class="band" id="homes">
   <div class="wrap">
     <h2>Ben's homes</h2>
-    <p class="note">Full details are on each MLS listing.</p>
-    <div class="cards" id="list"></div>
+    <p class="note">Tap a home to see every photo and the details.</p>
+    <div class="cards" id="list">
+<!--LISTINGS-->
+<article class="card home">
+  <div class="tray" aria-hidden="true"><a href="listings/4976-w-escalante-mountain-green.html#photo-1" tabindex="-1" aria-hidden="true"><img src="img/listings/mt-green-1.webp" alt="" loading="lazy"></a><a href="listings/4976-w-escalante-mountain-green.html#photo-2" tabindex="-1" aria-hidden="true"><img src="img/listings/mt-green-2.webp" alt="" loading="lazy"></a><a href="listings/4976-w-escalante-mountain-green.html#photo-3" tabindex="-1" aria-hidden="true"><img src="img/listings/mt-green-3.webp" alt="" loading="lazy"></a><a href="listings/4976-w-escalante-mountain-green.html#photo-4" tabindex="-1" aria-hidden="true"><img src="img/listings/mt-green-4.webp" alt="" loading="lazy"></a><a href="listings/4976-w-escalante-mountain-green.html#photo-5" tabindex="-1" aria-hidden="true"><img src="img/listings/mt-green-5.webp" alt="" loading="lazy"></a></div>
+  <a class="hero" href="listings/4976-w-escalante-mountain-green.html" tabindex="-1" aria-hidden="true"><img src="img/listings/mt-green-1.webp" alt="" loading="lazy"><span class="count">5 photos</span></a>
+  <div class="in">
+    <h3><a class="stretch" href="listings/4976-w-escalante-mountain-green.html">4976 W. Escalante</a></h3>
+    <p class="town">Mt. Green, Utah <span class="lstatus off">Off the market</span></p>
+    <p class="specs">$689,000 · 4 beds · 3 baths · 2,850 sq ft <small class="phl">placeholder</small></p>
+    <span class="more" aria-hidden="true">See photos and details</span>
+  </div>
+</article>
+<article class="card home">
+  <div class="tray" aria-hidden="true"><a href="listings/9-s-200-e-clarkston.html#photo-1" tabindex="-1" aria-hidden="true"><img src="img/listings/clarkston-1.webp" alt="" loading="lazy"></a><a href="listings/9-s-200-e-clarkston.html#photo-2" tabindex="-1" aria-hidden="true"><img src="img/listings/clarkston-2.webp" alt="" loading="lazy"></a><a href="listings/9-s-200-e-clarkston.html#photo-3" tabindex="-1" aria-hidden="true"><img src="img/listings/clarkston-3.webp" alt="" loading="lazy"></a><a href="listings/9-s-200-e-clarkston.html#photo-4" tabindex="-1" aria-hidden="true"><img src="img/listings/clarkston-4.webp" alt="" loading="lazy"></a><a href="listings/9-s-200-e-clarkston.html#photo-5" tabindex="-1" aria-hidden="true"><img src="img/listings/clarkston-5.webp" alt="" loading="lazy"></a></div>
+  <a class="hero" href="listings/9-s-200-e-clarkston.html" tabindex="-1" aria-hidden="true"><img src="img/listings/clarkston-1.webp" alt="" loading="lazy"><span class="count">5 photos</span></a>
+  <div class="in">
+    <h3><a class="stretch" href="listings/9-s-200-e-clarkston.html">9 South 200 East</a></h3>
+    <p class="town">Clarkston, Utah <span class="lstatus off">Off the market</span></p>
+    <p class="specs">$349,900 · 3 beds · 2 baths · 1,620 sq ft <small class="phl">placeholder</small></p>
+    <span class="more" aria-hidden="true">See photos and details</span>
+  </div>
+</article>
+<!--/LISTINGS-->
+<article class="card search"><div class="in"><h3>Every home for sale</h3><p>Search the whole market, save searches and get alerts when new homes list.</p><a class="btn tan" href="https://benjamin-gibby.equity.us">Search homes</a></div></article>
+    </div>
   </div>
 </section>
 
@@ -228,39 +252,7 @@
 <script src="assets/net.js?v=1" defer></script>
 <script>
 {
-const homes=[
- {addr:"4976 W. Escalante",town:"Mt. Green",specs:"Active · $689,000 · 4 beds · 3 baths · 2,850 sq ft",url:"https://www.utahrealestate.com/2178445?st_id=232406849&actor=4027019",photos:[
-  ["img/listings/mt-green-1.webp","White single-story craftsman home with a two-car garage"],
-  ["img/listings/mt-green-2.webp","Open kitchen and dining area with a long island and a wood table"],
-  ["img/listings/mt-green-3.webp","Laundry room with open wood shelves and a front-load washer and dryer"],
-  ["img/listings/mt-green-4.webp","Entry hall with wainscoting and a cushioned bench"],
-  ["img/listings/mt-green-5.webp","Primary bath with a glass shower and gold fixtures"]]},
- {addr:"9 South 200 East",town:"Clarkston",specs:"Active · $349,900 · 3 beds · 2 baths · 1,620 sq ft",url:"https://www.utahrealestate.com/9-S-200-E-Clarkston-UT-84305/2162173",photos:[
-  ["img/listings/clarkston-1.webp","Red brick home on a wide green lawn with mature trees"],
-  ["img/listings/clarkston-2.webp","Living room with a fireplace and two big windows"],
-  ["img/listings/clarkston-3.webp","Kitchen with a corner window over the sink"],
-  ["img/listings/clarkston-4.webp","Bathroom with a tub and a wood vanity"],
-  ["img/listings/clarkston-5.webp","Bedroom with a window and a gray carpet"]]}
-];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById("list").innerHTML=homes.map((h,i)=>`<article class="card home"><button type="button" class="hero" data-h="${i}" data-p="0" aria-label="See all ${h.photos.length} photos of ${esc(h.addr)}"><img src="${h.photos[0][0]}" alt="${esc(h.photos[0][1])}" loading="lazy"><span class="count">${h.photos.length} photos</span></button><div class="thumbs">${h.photos.slice(1).map((ph,j)=>`<button type="button" data-h="${i}" data-p="${j+1}" aria-label="Photo ${j+2} of ${h.photos.length}: ${esc(ph[1])}"><img src="${ph[0]}" alt="" loading="lazy"></button>`).join("")}</div><div class="in"><h3><a href="${esc(h.url)}">${esc(h.addr)}</a></h3><p class="town">${esc(h.town)}, Utah</p><p class="specs">${esc(h.specs)} <small class="phl">placeholder</small></p><a class="more" href="${esc(h.url)}">See the listing on UtahRealEstate.com</a></div></article>`).join("")+
-`<article class="card search"><div class="in"><h3>Every home for sale</h3><p>Search the whole market, save searches and get alerts when new homes list.</p><a class="btn tan" href="https://benjamin-gibby.equity.us">Search homes</a></div></article>`;
-{
-const d=document.createElement("dialog");d.className="gal";d.setAttribute("aria-label","Listing photos");
-d.innerHTML=`<div class="gbar"><span class="gcap"></span><button type="button" class="gx" aria-label="Close photos">&times;</button></div><figure><img alt=""><button type="button" class="gp" aria-label="Previous photo">&#8249;</button><button type="button" class="gn" aria-label="Next photo">&#8250;</button></figure><div class="gfoot"><span class="gnum"></span><a class="glink">See the listing on UtahRealEstate.com</a></div>`;
-document.body.appendChild(d);
-let H=0,P=0,sx=null;const im=d.querySelector("figure img");
-const show=()=>{const h=homes[H],ph=h.photos[P];im.src=ph[0];im.alt=ph[1];d.querySelector(".gcap").textContent=h.addr+", "+h.town;d.querySelector(".gnum").textContent=(P+1)+" of "+h.photos.length;const a=d.querySelector(".glink");a.href=h.url;};
-const go=n=>{const k=homes[H].photos.length;P=(P+n+k)%k;show();};
-document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(!b)return;H=+b.dataset.h;P=+b.dataset.p;show();d.showModal();});
-d.querySelector(".gx").onclick=()=>d.close();
-d.querySelector(".gp").onclick=()=>go(-1);
-d.querySelector(".gn").onclick=()=>go(1);
-d.addEventListener("click",e=>{if(e.target===d)d.close();});
-d.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1);});
-im.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;},{passive:true});
-im.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(dx<0?1:-1);sx=null;});
-}
 
 const svc=[["Buying","Our Expertise","Ben sets up a search for the homes you want, tours them with you and negotiates the price and terms."],["Selling","Maximize Your Value","A pricing plan from recent nearby sales, pro photos and wide online exposure, with Ben handling the offers."],["Rental","Find Your Space","Help finding a rental that fits your budget and timing, and advice for owners ready to rent out a home."],["Consultation","Tailored Guidance","A no-pressure sit-down to talk through timing, budget and whether to buy, sell or wait."]];
 document.getElementById("svc").innerHTML=svc.map(([t,g,d])=>`<div><h3>${t}</h3><p class="tag">${g}</p><p>${d} <small class="phl">placeholder</small></p></div>`).join("");
