@@ -29,19 +29,25 @@ FREE = re.compile(r"^(cc0|cc[ -]by(-sa)?( \d(\.\d)?)?|public domain|pd\b|pd-)", 
 BAD = re.compile(r"map|seal|logo|flag|locator|diagram|chart|coat of arms|plat|sign\b|signage|interior|document|census|svg", re.I)
 # Extra Commons searches per town, for landmarks the town category misses.
 EXTRA = {
-    "layton": ["Layton Utah Wasatch", "Kays Crossing Layton"],
-    "kaysville": ["Kaysville Main Street", "Kaysville Utah mountains", "Kaysville Utah"],
+    "layton": ["Layton Utah Wasatch", "Kays Crossing Layton", "Layton Commons Park", "Adams Canyon Utah",
+               "Great Salt Lake Shorelands Preserve"],
+    "kaysville": ["Kaysville Main Street", "Kaysville Utah mountains", "Kaysville Utah", "Utah Botanical Center",
+                  "Francis Peak Utah"],
     "farmington": ["Lagoon Amusement Park", "Farmington Bay Utah", "Station Park Farmington", "Farmington Canyon Utah"],
-    "syracuse": ["Antelope Island causeway", "Syracuse Utah"],
-    "clearfield": ["Clearfield Utah"],
-    "clinton": ["Clinton Utah", "Clinton, Utah"],
-    "west-point": ["West Point Utah", "West Point, Utah farm"],
-    "south-weber": ["Weber Canyon Utah", "South Weber Utah"],
-    "roy": ["Roy Utah", "Roy station FrontRunner"],
-    "riverdale": ["Riverdale Utah", "Weber River Riverdale"],
+    "syracuse": ["Antelope Island causeway", "Syracuse Utah", "Antelope Island sunset"],
+    "clearfield": ["Clearfield Utah", "Clearfield City", "Antelope Island from Davis County", "Hill Air Force Base aerial"],
+    "clinton": ["Clinton Utah", "Clinton, Utah", "Ben Lomond Peak Utah", "Wasatch Range Davis County",
+                "Great Salt Lake sunset Davis County", "Davis County Utah"],
+    "west-point": ["West Point Utah", "West Point, Utah farm", "Great Salt Lake Shorelands Preserve",
+                   "Davis County Utah farm", "Great Salt Lake sunset", "Antelope Island north"],
+    "south-weber": ["Weber Canyon Utah", "South Weber Utah", "Weber River Utah", "mouth of Weber Canyon",
+                    "Weber River Parkway"],
+    "roy": ["Roy Utah", "Roy station FrontRunner", "Hill Aerospace Museum", "Roy Utah park"],
+    "riverdale": ["Riverdale Utah", "Weber River Riverdale", "Mount Ogden", "Weber River Parkway", "Ogden valley view Wasatch"],
     "ogden": ["Ogden Union Station", "Historic 25th Street Ogden", "Ogden Utah skyline", "Ogden Utah downtown",
               "Ben Lomond Peak Ogden", "Ogden River Parkway"],
-    "mountain-green": ["Mountain Green Utah", "Morgan County Utah valley", "Weber River Morgan Utah"],
+    "mountain-green": ["Mountain Green Utah", "Morgan County Utah valley", "Weber River Morgan Utah", "Morgan Valley Utah",
+                       "Snowbasin", "Trappers Loop", "Mount Ogden Snowbasin"],
 }
 GOOD = re.compile(r"skyline|downtown|main street|park|mountain|view|panorama|overlook|lake|river|canyon|trail|sunset|valley|street|station|aerial|wasatch|peak|city hall|center", re.I)
 
@@ -171,9 +177,12 @@ def main():
         rows = candidates(t)
         ok = [r for r in rows if r["ok"]]
         review[s] = [{k: r[k] for k in ("file", "source", "score", "width", "height", "license", "artist",
-                                          "description", "page", "thumb", "ok", "why")} for r in ([r for r in rows if r["ok"]][:30] or rows[:5])]
+                                          "description", "page", "thumb", "ok", "why")} for r in ([r for r in rows if r["ok"]][:70] or rows[:5])]
         choice = None
         want = picks.get(s)
+        caption = ""
+        if isinstance(want, dict):
+            want, caption = want.get("file"), want.get("caption", "")
         if want:
             want = want if want.startswith("File:") else "File:" + want
             choice = next((r for r in rows if r["file"] == want), None)
@@ -207,6 +216,8 @@ def main():
         photos[s] = dict(file=choice["file"], artist=choice["artist"], license=choice["license"],
                          license_url=choice["license_url"], page=choice["page"],
                          hero=f"assets/towns/{s}.jpg", card=f"assets/towns/{s}-card.jpg")
+        if caption:
+            photos[s]["caption"] = caption
         time.sleep(1)
     (ROOT / "data" / "photos.json").write_text(json.dumps(photos, indent=1, ensure_ascii=False) + "\n")
     (ROOT / "data" / "photo_candidates.json").write_text(json.dumps(review, indent=1, ensure_ascii=False) + "\n")

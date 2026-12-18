@@ -282,7 +282,8 @@ def photo_credit(ph, link_text="Photo"):
     lic = E(ph["license"])
     if ph.get("license_url"):
         lic = f'<a href="{E(ph["license_url"])}">{lic}</a>'
-    return (f'<a href="{E(ph["page"])}">{link_text}</a>: {E(ph["artist"])}, {lic}, via Wikimedia Commons')
+    cap = f'{E(ph["caption"])}. ' if ph.get("caption") else ""
+    return (f'{cap}<a href="{E(ph["page"])}">{link_text}</a>: {E(ph["artist"])}, {lic}, via Wikimedia Commons')
 
 
 # ---------------------------------------------------------------- town page
