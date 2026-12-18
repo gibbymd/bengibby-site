@@ -65,6 +65,13 @@ def fetch_rates():
         year_ago = [v for (s, v) in pts if dt.date.fromisoformat(s) <= d - dt.timedelta(days=364)]
         out[key] = dict(value=last, date=last_date, year_ago=year_ago[-1] if year_ago else None,
                         recent=[[s, v] for (s, v) in pts[-104:]])
+        # Yearly averages, used to show what loans made in past years carry
+        # (the assumable-loan explainer). Only full years are kept.
+        years = {}
+        for s, v in pts:
+            years.setdefault(s[:4], []).append(v)
+        out[key]["by_year"] = {y: round(sum(v) / len(v), 2) for y, v in years.items()
+                               if "2015" <= y < str(d.year)}
     return out
 
 

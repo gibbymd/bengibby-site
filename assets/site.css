@@ -232,3 +232,7 @@ table.data th button:focus-visible{outline:3px solid var(--tan)}
 .seg .chk{border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
 [hidden]{display:none!important}
 .fit a.homes{font-weight:600;margin-left:8px;white-space:nowrap}
+.calc.one{grid-template-columns:1fr;margin-top:0}
+ol.tight{padding-left:20px;display:grid;gap:10px}
+ol.tight li{line-height:1.5}
+#assume .split h3:first-child{margin-top:0}

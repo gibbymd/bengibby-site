@@ -16,6 +16,11 @@ E = html.escape
 INSURANCE_MO = 125      # assumed homeowners insurance per month (shown on the page)
 DEFAULT_TAX = 0.55      # % of value, used only if Census has no figure for a town
 VA_FEE = 2.15           # VA funding fee, first use, under 5% down (va.gov)
+VA_ASSUME_FEE = 0.5     # VA funding fee on a loan assumption (va.gov)
+ASSUME_YEAR = "2021"    # example year for a loan a buyer could take over
+VA_FEES_URL = "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/"
+VA_ASSUME_URL = "https://www.benefits.va.gov/HOMELOANS/documents/conf/2023-lender-d3-01-assumptions.pdf"
+IRS_523 = "https://www.irs.gov/publications/p523"
 GATE_KEYS = ("south_gate", "west_gate", "north_gate")
 MONTHS = "January February March April May June July August September October November December".split()
 
@@ -37,6 +42,8 @@ def asset_ver(name):
 CSS_V = asset_ver("site.css")
 HILL_V = asset_ver("hill.js")
 PAY_V = asset_ver("pay.js")
+ASSUME_V = asset_ver("assume.js")
+RENT_V = asset_ver("rentsell.js")
 IDX = "https://benjamin-gibby.equity.us/fine/real/estate/newsearch/cityname/"
 
 def money(v, short=False):
@@ -77,6 +84,17 @@ def payment(price, rate, tax_pct, down_pct=0.0, fee_pct=0.0):
     r = rate / 100 / 12
     pi = loan * r / (1 - (1 + r) ** -360)
     return pi + price * tax_pct / 100 / 12 + INSURANCE_MO
+
+
+def pi_only(loan, rate, years=30):
+    r = rate / 100 / 12
+    n = years * 12
+    return loan * r / (1 - (1 + r) ** -n) if r else loan / n
+
+
+def by_year():
+    """Yearly average 30-year rates from FRED, for the assumable-loan pieces."""
+    return D.get("rates", {}).get("rate30", {}).get("by_year") or {}
 
 
 def page(title, desc, body, prefix, extra_head=""):
@@ -355,6 +373,9 @@ def town_page(t, others):
         body.append(f'<section class="band"><div class="wrap narrow">{where}</div></section>')
     if price and rate:
         body.append(pay_section(t, price, rate, tax))
+        box = assume_box(t, price, rate)
+        if box:
+            body.append(box)
     if z:
         body.append(f'<section class="band alt"><div class="wrap"><h2>Home values over 10 years</h2><p class="note">Typical value of a mid-priced home in {E(name)}, each month.</p>{chart(z["series"], "Typical home value in " + name + " over 10 years")}</div></section>')
 
@@ -460,6 +481,22 @@ def pay_section(t, price, rate, tax):
 <script src="../assets/pay.js?v={PAY_V}" defer></script>'''
 
 
+def assume_box(t, price, rate):
+    old = by_year().get(ASSUME_YEAR)
+    if not old:
+        return ""
+    name = t["name"]
+    loan = round(price * 0.9 / 1000) * 1000
+    now_pi, old_pi = pi_only(loan, rate), pi_only(loan, old)
+    return f'''<section class="band" id="assumable"><div class="wrap narrow">
+<h2>Taking over a seller's low-rate loan in {E(name)}</h2>
+<p>Some homes for sale come with a VA or FHA loan that the buyer can take over at the seller's old rate. On a {money(loan)} loan, principal and interest is <b>{money(now_pi)} a month</b> at this week's {rate:.2f}%, and <b>{money(old_pi)} a month</b> at {old:.2f}%, the average 30-year rate in {ASSUME_YEAR}. That's {money(now_pi - old_pi)} less each month.</p>
+<p>A loan you take over usually has a smaller balance than the price, so you pay the seller the difference, in cash or with a second loan. Not every home has one, and the listing or Ben can tell you which do.</p>
+<p><a class="btn line" href="../hill-afb.html#assume">How it works, with a calculator</a></p>
+<p class="note">Rates: Freddie Mac weekly averages via <a href="https://fred.stlouisfed.org/series/MORTGAGE30US">FRED</a>; the {ASSUME_YEAR} figure is that year's average. A real assumable loan has its own rate, balance and years left.</p>
+</div></section>'''
+
+
 # ---------------------------------------------------------------- town index
 def town_index():
     rows = ""
@@ -510,6 +547,133 @@ if(isNaN(x))return 1;if(isNaN(y))return -1;return dir[i]?x-y:y-x;}});rows.forEac
 
 
 # ---------------------------------------------------------------- Hill AFB hub
+def growth_5y(z):
+    """Average yearly change in Zillow's typical value over the past five years."""
+    if not z or len(z["series"]) < 61:
+        return None
+    a, b = z["series"][-61][1], z["series"][-1][1]
+    return round(((b / a) ** (1 / 5) - 1) * 100, 1)
+
+
+def hub_extras(towns, rate):
+    """Assumable-loan explainer and rent-or-sell calculator for the Hill AFB page."""
+    by = by_year()
+    old = by.get(ASSUME_YEAR)
+    rnow = rate.get("value")
+    if not (old and rnow):
+        return dict(html="", scripts="")
+    ctx = ", ".join(f"{y}: {by[y]:.2f}%" for y in ("2019", "2020", "2021", "2022", "2023") if y in by)
+    layton = next((x for x in towns if x["slug"] == "layton"), towns[0])
+    price = round((layton["value"] or 450000) / 5000) * 5000
+    a_payload = dict(price=price, balance=round(price * 0.72 / 5000) * 5000, old_rate=old, years_left=30 - (int(D["rates"]["rate30"]["date"][:4]) - int(ASSUME_YEAR)),
+                     rate30=rnow, va_assume_fee=VA_ASSUME_FEE)
+    rtowns = []
+    for t in TOWNS:
+        z = D.get("zillow", {}).get(t["slug"])
+        c = D.get("census", {}).get(t["slug"], {})
+        if not (z and c.get("median_rent")):
+            continue
+        rtowns.append(dict(slug=t["slug"], name=t["name"], value=round(z["latest"] / 1000) * 1000, rent=round(c["median_rent"]),
+                           tax=round(c.get("tax_rate") or DEFAULT_TAX, 2), growth=growth_5y(z) if growth_5y(z) is not None else 3.0))
+    r_payload = dict(towns=rtowns)
+    topts = "".join(f'<option value="{x["slug"]}"{" selected" if x["slug"] == "layton" else ""}>{E(x["name"])}</option>' for x in rtowns)
+    yopts = "".join(f'<option value="{n}"{" selected" if n == 3 else ""}>{n} year{"s" if n > 1 else ""}</option>' for n in (1, 2, 3, 4, 5, 7, 10))
+    html_ = f'''<section class="band" id="assume"><div class="wrap">
+<h2>Take over a seller's low-rate loan</h2>
+<p>Some homes for sale come with a VA or FHA loan that the buyer can take over, keeping the seller's rate and the years left on it. With this week's average 30-year rate at {rnow:.2f}%, a loan made a few years ago can cut the payment a lot. Average 30-year rates by year: {ctx}.</p>
+<div class="split" style="margin-top:20px"><div>
+<h3>How it works</h3>
+<ol class="tight">
+<li><b>You apply with the seller's loan servicer.</b> For a VA loan you have to meet VA's credit standards, and the servicer has to decide within 45 days of getting your complete package (<a href="{VA_ASSUME_URL}">VA lender guidance</a>). FHA loans can be taken over too, with the lender's credit approval.</li>
+<li><b>You pay the seller their equity.</b> The loan balance is usually less than the price, so you cover the difference at closing, in cash or with a second loan.</li>
+<li><b>VA charges a {VA_ASSUME_FEE}% funding fee</b> on the balance you take over, unless you're exempt (<a href="{VA_FEES_URL}">VA.gov</a>).</li>
+<li><b>You don't have to be a veteran to take over a VA loan.</b> But unless the buyer is an eligible veteran who substitutes their own entitlement, the seller's VA entitlement stays tied to the loan (<a href="{VA_ASSUME_URL}">VA lender guidance</a>). That matters to sellers who want to buy again with a VA loan, and it's why veteran buyers are often welcome.</li>
+</ol>
+<div class="ph" style="margin-top:16px"><b>Homes with a loan you can take over <small class="phl">placeholder</small></b>A current list of homes near Hill whose sellers offer their VA or FHA loan, with the rate and balance. Ask Ben for the latest.</div>
+</div><div>
+<div class="calc one">
+<form id="assumeform" onsubmit="return false">
+  <div class="row2">
+    <label>Price<input id="a_price" type="number" inputmode="numeric" min="0" step="5000"></label>
+    <label>Loan balance you'd take over<input id="a_bal" type="number" inputmode="numeric" min="0" step="5000"></label>
+  </div>
+  <div class="row2">
+    <label>Rate on that loan (%)<input id="a_rate" type="number" inputmode="decimal" min="0" max="15" step="0.125"></label>
+    <label>Years left on it<input id="a_left" type="number" inputmode="numeric" min="1" max="30" step="1"></label>
+  </div>
+  <div class="row2">
+    <label>Loan type<select id="a_type"><option value="va">VA</option><option value="fha">FHA</option></select></label>
+    <label>Today's rate for a new loan (%)<input id="a_today" type="number" inputmode="decimal" min="1" max="15" step="0.05"></label>
+  </div>
+  <label class="chk" id="a_exemptwrap"><input type="checkbox" id="a_exempt"> I'm exempt from the VA funding fee (for example, I get VA disability pay)</label>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="a_head"></div>
+  <div class="big" id="a_big">…</div>
+  <div class="kv tight" id="a_rows"></div>
+  <p class="note" id="a_detail"></p>
+</div>
+</div>
+<p class="note" style="margin-top:12px">Starts with a typical Layton price and a loan made in {ASSUME_YEAR} at that year's average rate. Put in the real numbers from a listing. An estimate, not a loan quote or approval.</p>
+</div></div>
+</div></section>
+
+<section class="band alt" id="rentsell"><div class="wrap">
+<h2>Leaving Hill? Rent it out or sell</h2>
+<p>Got orders? Compare selling now with keeping the house as a rental for a few years and selling later. It counts a property manager, empty months, upkeep and selling costs.</p>
+<div class="calc">
+<form id="rentform" onsubmit="return false">
+  <div class="row2">
+    <label>Town<select id="r_town">{topts}</select></label>
+    <label>Keep it for<select id="r_years">{yopts}</select></label>
+  </div>
+  <p class="note" id="r_townnote"></p>
+  <div class="row2">
+    <label>Home value today<input id="r_value" type="number" inputmode="numeric" min="0" step="5000"></label>
+    <label>Rent you'd charge a month<input id="r_rent" type="number" inputmode="numeric" min="0" step="25"></label>
+  </div>
+  <div class="row2">
+    <label>Loan balance<input id="r_bal" type="number" inputmode="numeric" min="0" step="5000"></label>
+    <label>Loan rate (%)<input id="r_rate" type="number" inputmode="decimal" min="0" max="15" step="0.125" value="{old}"></label>
+  </div>
+  <div class="row2">
+    <label>Years left on the loan<input id="r_left" type="number" inputmode="numeric" min="1" max="30" step="1" value="{a_payload["years_left"]}"></label>
+    <label>Home values grow (% a year)<input id="r_growth" type="number" inputmode="decimal" min="-10" max="15" step="0.1"></label>
+  </div>
+  <div class="row2">
+    <label>Property manager (% of rent)<input id="r_mgmt" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="8"></label>
+    <label>Empty months (% of the year)<input id="r_vac" type="number" inputmode="decimal" min="0" max="50" step="1" value="5"></label>
+  </div>
+  <div class="row2">
+    <label>Upkeep (% of value a year)<input id="r_upkeep" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="1"></label>
+    <label>Selling costs (% of price)<input id="r_sell" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="7"></label>
+  </div>
+  <div class="row2">
+    <label>Property tax (% a year)<input id="r_tax" type="number" inputmode="decimal" min="0" max="3" step="0.05"></label>
+    <label>Insurance a month<input id="r_ins" type="number" inputmode="numeric" min="0" step="10" value="{INSURANCE_MO}"></label>
+  </div>
+  <div class="row2">
+    <label>HOA a month<input id="r_hoa" type="number" inputmode="numeric" min="0" step="10" value="0"></label>
+    <label>What sale money would earn (% a year)<input id="r_return" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="4"></label>
+  </div>
+</form>
+<div class="out" aria-live="polite">
+  <div class="note" id="r_head"></div>
+  <div class="big" id="r_big">…</div>
+  <div class="kv tight" id="r_rows"></div>
+  <p class="note" id="r_detail"></p>
+  <p class="note" id="r_taxnote" hidden>Taxes can change the answer. To skip capital gains tax on a home sale, the IRS generally wants you to have lived in it 2 of the last 5 years, so renting it out more than 3 years can lose that. Service members on extended duty at least 50 miles away can pause the 5-year clock for up to 10 years (<a href="{IRS_523}">IRS Publication 523</a>). Depreciation taken while it's rented is taxed when you sell. Ask a tax pro before you decide.</p>
+</div>
+</div>
+<p class="note" style="margin-top:16px">Property manager, empty months, upkeep, selling costs and what sale money would earn are starting guesses, not facts about your home; change them to fit. An estimate to help you plan, not tax or financial advice.</p>
+<div class="ph" style="margin-top:16px"><b>Ben's help for Hill families moving away <small class="phl">placeholder</small></b>How Ben prices a home to rent or sell, the property managers he works with, and what a sale from out of state looks like.</div>
+</div></section>
+'''
+    scripts = (f'<script>window.ASSUME={json.dumps(a_payload, separators=(",", ":"))};window.RENTSELL={json.dumps(r_payload, separators=(",", ":"))};</script>'
+               f'<script src="assets/assume.js?v={ASSUME_V}"></script><script src="assets/rentsell.js?v={RENT_V}"></script>')
+    return dict(html=html_, scripts=scripts)
+
+
 def hill_page():
     towns = [town_summary(t) for t in TOWNS]
     rate = D.get("rates", {}).get("rate30", {})
@@ -527,11 +691,12 @@ def hill_page():
     opts = "".join(f'<option{" selected" if g == "E-5" else ""}>{g}</option>' for g in grades)
     years = sorted(BAH["years"])
     yopts = "".join(f'<option value="{y}">{y} rates</option>' for y in years)
+    extra = hub_extras(towns, rate)
     body = f'''<section class="page-hero"><div class="wrap">
 <div class="crumbs"><a href="index.html">Home</a> / Moving to Hill AFB</div>
 <h1>PCSing to Hill AFB? See what your housing allowance buys.</h1>
 <p>Put in your pay grade and see the home price your BAH covers, which towns fit, how long the drive to each gate takes, and what to do between orders and report date.</p>
-<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="#calc">Run the numbers</a><a class="btn line" href="#timeline">See the move timeline</a></p>
+<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="btn tan" href="#calc">Run the numbers</a><a class="btn line" href="#timeline">See the move timeline</a><a class="btn line" href="#assume">Take over a low-rate loan</a><a class="btn line" href="#rentsell">Leaving Hill? Rent or sell</a></p>
 </div></section>
 
 <section class="band" id="calc"><div class="wrap">
@@ -578,6 +743,7 @@ def hill_page():
 <div class="tblwrap"><table class="data"><thead><tr><th>Town</th><th class="n">South Gate</th><th class="n">West Gate</th><th class="n">North Gate</th><th class="n">Typical home value</th></tr></thead><tbody>{commute_rows}</tbody></table></div>
 </div></section>
 
+{extra["html"]}
 <section class="band" id="timeline"><div class="wrap">
 <h2>From orders to keys: a PCS timeline</h2>
 <p>Every move is different, but most buyers coming to Hill follow these steps.</p>
@@ -595,7 +761,7 @@ def hill_page():
 <p class="sources">Housing allowance: {E(BAH["source"])}</p>
 </div></section>
 <script>window.HILL={json.dumps(payload, separators=(",", ":"))};</script>
-<script src="assets/hill.js?v={HILL_V}"></script>'''
+<script src="assets/hill.js?v={HILL_V}"></script>{extra["scripts"]}'''
     return page("Moving to Hill AFB: what your BAH buys, commutes and a PCS timeline | Ben Gibby",
                 "Calculator for Hill AFB buyers: see what home price your BAH covers, which northern Utah towns fit, drive times to each gate, and a PCS buying timeline.",
                 body, "")
