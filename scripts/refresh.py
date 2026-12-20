@@ -4,7 +4,7 @@
 Sources (no keys or accounts needed):
   - Zillow Research: Zillow Home Value Index by city (typical home value, monthly)
   - Realtor.com Research: listing data by ZIP (list price, days on market, inventory)
-  - FRED (St. Louis Fed): Freddie Mac 30-year and 15-year average mortgage rates (weekly)
+  - Freddie Mac PMMS: 30-year and 15-year average mortgage rates (weekly; FRED as a backup)
   - U.S. Census Bureau: American Community Survey 5-year estimates (people, income, taxes, commutes)
   - OpenStreetMap routing (OSRM): drive times without traffic
 
@@ -56,10 +56,43 @@ def fred_series(sid):
     return pts
 
 
+FREDDIE_CSV = "https://www.freddiemac.com/pmms/docs/PMMS_history.csv"
+
+
+def freddie_series():
+    """Freddie Mac's own weekly survey file: {"rate30": [(iso_date, value)], "rate15": [...]}."""
+    rows = list(csv.DictReader(io.StringIO(get(FREDDIE_CSV).decode("utf-8-sig"))))
+    out = {"rate30": [], "rate15": []}
+    for r in rows:
+        try:
+            m, d, y = (int(x) for x in r["date"].strip().split("/"))
+        except (ValueError, KeyError, AttributeError):
+            continue
+        iso = f"{y:04d}-{m:02d}-{d:02d}"
+        for col, key in (("pmms30", "rate30"), ("pmms15", "rate15")):
+            v = num(r.get(col))
+            if v is not None:
+                out[key].append((iso, v))
+    if not out["rate30"] or not out["rate15"]:
+        raise ValueError("Freddie Mac file had no rates")
+    return out
+
+
+def rate_series():
+    """Freddie Mac first (the survey's own file), then FRED, which republishes it."""
+    try:
+        return freddie_series(), "freddiemac.com"
+    except Exception as e:
+        print(f"Freddie Mac file failed, trying FRED: {e}", file=sys.stderr)
+    return {"rate30": fred_series("MORTGAGE30US"), "rate15": fred_series("MORTGAGE15US")}, "fred.stlouisfed.org"
+
+
 def fetch_rates():
     out = {}
-    for sid, key in (("MORTGAGE30US", "rate30"), ("MORTGAGE15US", "rate15")):
-        pts = fred_series(sid)
+    series, source = rate_series()
+    print(f"rates from {source}")
+    for key in ("rate30", "rate15"):
+        pts = series[key]
         last_date, last = pts[-1]
         d = dt.date.fromisoformat(last_date)
         year_ago = [v for (s, v) in pts if dt.date.fromisoformat(s) <= d - dt.timedelta(days=364)]
@@ -332,6 +365,14 @@ def main():
             status[key] = st
             print(f"FAIL {key}: {e}", file=sys.stderr)
     if tried and not ok:
+        # A source can refuse one run and work the next, and the last good numbers stay
+        # on the pages. Fail (so GitHub sends a notice) only when the rates are getting old:
+        # Freddie Mac publishes weekly, so 10 days means at least one week was missed.
+        last = (old.get("rates") or {}).get("rate30", {}).get("date")
+        age = (NOW.date() - dt.date.fromisoformat(last)).days if last else 999
+        if only == ["rates"] and age <= 10:
+            print(f"::warning::Rate sources failed this run; keeping the rate from {last} ({age} days old)")
+            return
         sys.exit(1)
     if not changed:
         # Leave the file untouched, so the pages rebuild the same and nothing is committed.
