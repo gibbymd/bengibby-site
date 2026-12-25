@@ -275,12 +275,12 @@
   "farmington": {
    "north_gate": {
     "miles": 18.6,
-    "minutes": 28,
+    "minutes": 27,
     "name": "Hill AFB North Gate"
    },
    "ogden": {
     "miles": 21.2,
-    "minutes": 27,
+    "minutes": 26,
     "name": "downtown Ogden"
    },
    "slc": {
@@ -295,7 +295,7 @@
    },
    "west_gate": {
     "miles": 13.3,
-    "minutes": 17,
+    "minutes": 16,
     "name": "Hill AFB West Gate"
    }
   },
@@ -403,7 +403,7 @@
    },
    "west_gate": {
     "miles": 8.7,
-    "minutes": 13,
+    "minutes": 12,
     "name": "Hill AFB West Gate"
    }
   },
@@ -506,7 +506,7 @@
    },
    "south_gate": {
     "miles": 6.1,
-    "minutes": 12,
+    "minutes": 11,
     "name": "Hill AFB South Gate"
    },
    "west_gate": {
@@ -1699,27 +1699,27 @@
  },
  "status": {
   "census": {
-   "fetched": "2026-12-18T05:09+00:00",
+   "fetched": "2026-12-25T19:19+00:00",
    "ok": true
   },
   "drive": {
-   "fetched": "2026-12-18T05:09+00:00",
+   "fetched": "2026-12-25T19:19+00:00",
    "ok": true
   },
   "rates": {
-   "fetched": "2026-12-24T20:04+00:00",
+   "fetched": "2026-12-25T19:19+00:00",
    "ok": true
   },
   "realtor": {
-   "fetched": "2026-12-18T05:09+00:00",
+   "fetched": "2026-12-25T19:19+00:00",
    "ok": true
   },
   "zillow": {
-   "fetched": "2026-12-18T05:09+00:00",
+   "fetched": "2026-12-25T19:19+00:00",
    "ok": true
   }
  },
- "updated": "2026-12-24T20:04+00:00",
+ "updated": "2026-12-25T19:19+00:00",
  "zillow": {
   "clearfield": {
    "latest": 406384,
